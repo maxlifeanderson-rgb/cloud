@@ -14,6 +14,7 @@ import {
 } from '@erp/shared';
 import { Prisma } from '@prisma/client';
 import { registrarAuditoria } from '../auditoria/auditoria';
+import { baixarEstoqueDaVenda } from '../estoque/baixa';
 import { contextoAtual } from '../tenant/contexto';
 import { TenantService } from '../tenant/tenant.service';
 
@@ -225,6 +226,12 @@ export class CaixaService {
         include: { pagamentos: { orderBy: { criadoEm: 'asc' } } },
       });
       await tx.comanda.update({ where: { id: comandaId }, data: { status: 'fechada', fechadaEm: new Date() } });
+      await baixarEstoqueDaVenda(tx, {
+        restauranteId,
+        vendaId: venda.id,
+        usuarioId,
+        itens: validos.map((i) => ({ produtoId: i.produtoId, quantidade: i.quantidade })),
+      });
       await registrarAuditoria(tx, {
         entidade: 'venda',
         entidadeId: venda.id,

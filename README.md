@@ -108,6 +108,18 @@ para todos, para nada ficar aberto por engano. A tabela de áreas por perfil est
 - Só um caixa aberto por restaurante. Caixa, vendas e pagamentos não podem ser apagados pelo app (o papel `erp_app` não tem DELETE).
 - Dinheiro esperado na gaveta = troco inicial + suprimentos − sangrias + vendas em dinheiro.
 
+## Estoque e ficha técnica
+
+- Tela `/painel/estoque` (dono e gerente): insumos com saldo e mínimo, aviso de "repor" quando o saldo chega
+  no mínimo (ou fica negativo, se o mínimo for zero), e a aba Fichas técnicas.
+- O estoque só muda pela tabela `movimento_estoque` (o app só pode inserir; nunca alterar nem apagar).
+  Saldo = soma dos movimentos. Tipos: entrada, perda, ajuste (vem da contagem: informa quanto tem e o sistema
+  grava a diferença) e venda.
+- Ficha técnica: quanto de cada insumo vai em 1 unidade do produto. Ao cobrar uma comanda no caixa, cada item
+  (menos os cancelados) tira do estoque o que a ficha manda, na mesma transação da venda. A venda nunca é barrada por
+  falta de estoque. Adicionais ainda não têm ficha.
+- Quantidades trafegam como texto decimal ("0.150") e são gravadas como decimal(14,3), sem float.
+
 ## Comandos úteis
 
 | Comando | O que faz |

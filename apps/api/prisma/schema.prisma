@@ -88,21 +88,24 @@ model Restaurante {
   criadoEm          DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
   atualizadoEm      DateTime @updatedAt @map("atualizado_em") @db.Timestamptz(3)
 
-  usuarios         Usuario[]
-  sessoes          Sessao[]
-  auditorias       Auditoria[]
-  categorias       Categoria[]
-  produtos         Produto[]
-  gruposAdicionais GrupoAdicional[]
-  adicionais       Adicional[]
-  mesas            Mesa[]
-  comandas         Comanda[]
-  itensComanda     ItemComanda[]
-  itensAdicionais  ItemComandaAdicional[]
-  caixas           Caixa[]
-  movimentosCaixa  MovimentoCaixa[]
-  vendas           Venda[]
-  pagamentos       Pagamento[]
+  usuarios          Usuario[]
+  sessoes           Sessao[]
+  auditorias        Auditoria[]
+  categorias        Categoria[]
+  produtos          Produto[]
+  gruposAdicionais  GrupoAdicional[]
+  adicionais        Adicional[]
+  mesas             Mesa[]
+  comandas          Comanda[]
+  itensComanda      ItemComanda[]
+  itensAdicionais   ItemComandaAdicional[]
+  caixas            Caixa[]
+  movimentosCaixa   MovimentoCaixa[]
+  vendas            Venda[]
+  pagamentos        Pagamento[]
+  insumos           Insumo[]
+  fichasTecnicas    FichaTecnica[]
+  movimentosEstoque MovimentoEstoque[]
 
   @@map("restaurante")
 }
@@ -119,16 +122,17 @@ model Usuario {
   criadoEm      DateTime  @default(now()) @map("criado_em") @db.Timestamptz(3)
   atualizadoEm  DateTime  @updatedAt @map("atualizado_em") @db.Timestamptz(3)
 
-  restaurante     Restaurante      @relation(fields: [restauranteId], references: [id])
-  sessoes         Sessao[]
-  auditorias      Auditoria[]
-  comandas        Comanda[]        @relation("garcom")
-  itensLancados   ItemComanda[]    @relation("lancadoPor")
-  itensCancelados ItemComanda[]    @relation("canceladoPor")
-  caixasAbertos   Caixa[]          @relation("abertoPor")
-  caixasFechados  Caixa[]          @relation("fechadoPor")
-  movimentosCaixa MovimentoCaixa[]
-  vendas          Venda[]
+  restaurante       Restaurante        @relation(fields: [restauranteId], references: [id])
+  sessoes           Sessao[]
+  auditorias        Auditoria[]
+  comandas          Comanda[]          @relation("garcom")
+  itensLancados     ItemComanda[]      @relation("lancadoPor")
+  itensCancelados   ItemComanda[]      @relation("canceladoPor")
+  caixasAbertos     Caixa[]            @relation("abertoPor")
+  caixasFechados    Caixa[]            @relation("fechadoPor")
+  movimentosCaixa   MovimentoCaixa[]
+  vendas            Venda[]
+  movimentosEstoque MovimentoEstoque[]
 
   @@unique([id, restauranteId], map: "usuario_id_restaurante_key")
   @@index([restauranteId])
@@ -215,6 +219,7 @@ model Produto {
   categoria        Categoria        @relation(fields: [categoriaId, restauranteId], references: [id, restauranteId], map: "produto_categoria_mesmo_restaurante_fkey")
   gruposAdicionais GrupoAdicional[]
   itensComanda     ItemComanda[]
+  fichaTecnica     FichaTecnica[]
 
   @@unique([id, restauranteId], map: "produto_id_restaurante_key")
   @@index([restauranteId])
@@ -446,11 +451,12 @@ model Venda {
   criadoEm            DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
   atualizadoEm        DateTime @updatedAt @map("atualizado_em") @db.Timestamptz(3)
 
-  restaurante Restaurante @relation(fields: [restauranteId], references: [id])
-  caixa       Caixa       @relation(fields: [caixaId, restauranteId], references: [id, restauranteId], map: "venda_caixa_mesmo_restaurante_fkey")
-  comanda     Comanda     @relation(fields: [comandaId, restauranteId], references: [id, restauranteId], map: "venda_comanda_mesmo_restaurante_fkey")
-  operador    Usuario     @relation(fields: [operadorId, restauranteId], references: [id, restauranteId], map: "venda_operador_mesmo_restaurante_fkey")
-  pagamentos  Pagamento[]
+  restaurante       Restaurante        @relation(fields: [restauranteId], references: [id])
+  caixa             Caixa              @relation(fields: [caixaId, restauranteId], references: [id, restauranteId], map: "venda_caixa_mesmo_restaurante_fkey")
+  comanda           Comanda            @relation(fields: [comandaId, restauranteId], references: [id, restauranteId], map: "venda_comanda_mesmo_restaurante_fkey")
+  operador          Usuario            @relation(fields: [operadorId, restauranteId], references: [id, restauranteId], map: "venda_operador_mesmo_restaurante_fkey")
+  pagamentos        Pagamento[]
+  movimentosEstoque MovimentoEstoque[]
 
   @@unique([id, restauranteId], map: "venda_id_restaurante_key")
   @@unique([comandaId, restauranteId], map: "venda_uma_por_comanda")
@@ -478,4 +484,86 @@ model Pagamento {
   @@index([vendaId])
   @@index([restauranteId, forma])
   @@map("pagamento")
+}
+
+enum UnidadeInsumo {
+  un
+  kg
+  g
+  l
+  ml
+
+  @@map("unidade_insumo")
+}
+
+enum TipoMovimentoEstoque {
+  entrada
+  venda
+  ajuste
+  perda
+
+  @@map("tipo_movimento_estoque")
+}
+
+/// Ingrediente ou mercadoria controlada no estoque. O saldo é a soma dos movimentos.
+model Insumo {
+  id            String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  restauranteId String        @map("restaurante_id") @db.Uuid
+  nome          String
+  unidade       UnidadeInsumo
+  estoqueMinimo Decimal       @default(0) @map("estoque_minimo") @db.Decimal(14, 3)
+  ativo         Boolean       @default(true)
+  criadoEm      DateTime      @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm  DateTime      @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  restaurante Restaurante        @relation(fields: [restauranteId], references: [id])
+  fichas      FichaTecnica[]
+  movimentos  MovimentoEstoque[]
+
+  @@unique([restauranteId, nome])
+  @@unique([id, restauranteId], map: "insumo_id_restaurante_key")
+  @@map("insumo")
+}
+
+/// Quanto de cada insumo vai em uma unidade do produto.
+model FichaTecnica {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  restauranteId String   @map("restaurante_id") @db.Uuid
+  produtoId     String   @map("produto_id") @db.Uuid
+  insumoId      String   @map("insumo_id") @db.Uuid
+  quantidade    Decimal  @db.Decimal(14, 3)
+  criadoEm      DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm  DateTime @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  restaurante Restaurante @relation(fields: [restauranteId], references: [id])
+  produto     Produto     @relation(fields: [produtoId, restauranteId], references: [id, restauranteId], map: "ficha_produto_mesmo_restaurante_fkey")
+  insumo      Insumo      @relation(fields: [insumoId, restauranteId], references: [id, restauranteId], map: "ficha_insumo_mesmo_restaurante_fkey")
+
+  @@unique([produtoId, insumoId])
+  @@index([restauranteId])
+  @@map("ficha_tecnica")
+}
+
+/// Única forma de mudar o estoque. Entrada é positiva; venda e perda são negativas; ajuste pode ser os dois.
+model MovimentoEstoque {
+  id                String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  restauranteId     String               @map("restaurante_id") @db.Uuid
+  insumoId          String               @map("insumo_id") @db.Uuid
+  tipo              TipoMovimentoEstoque
+  quantidade        Decimal              @db.Decimal(14, 3)
+  /// Custo por unidade na entrada (para custo médio no futuro e para a nota de compra).
+  custoUnitCentavos Int?                 @map("custo_unit_centavos")
+  motivo            String?
+  usuarioId         String?              @map("usuario_id") @db.Uuid
+  vendaId           String?              @map("venda_id") @db.Uuid
+  criadoEm          DateTime             @default(now()) @map("criado_em") @db.Timestamptz(3)
+
+  restaurante Restaurante @relation(fields: [restauranteId], references: [id])
+  insumo      Insumo      @relation(fields: [insumoId, restauranteId], references: [id, restauranteId], map: "movimento_estoque_insumo_mesmo_restaurante_fkey")
+  usuario     Usuario?    @relation(fields: [usuarioId, restauranteId], references: [id, restauranteId], map: "movimento_estoque_usuario_mesmo_restaurante_fkey")
+  venda       Venda?      @relation(fields: [vendaId, restauranteId], references: [id, restauranteId], map: "movimento_estoque_venda_mesmo_restaurante_fkey")
+
+  @@index([insumoId, criadoEm])
+  @@index([restauranteId, criadoEm])
+  @@map("movimento_estoque")
 }
