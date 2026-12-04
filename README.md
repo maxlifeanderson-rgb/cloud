@@ -21,6 +21,16 @@ financeiro simples, relatórios e fiscal.
 - Toda informação de negócio pertence a um restaurante (`restaurante_id`) e o banco impede que um restaurante veja outro.
 - Senhas e chaves ficam no arquivo `.env`, nunca no código. O modelo está em `.env.example`.
 
+## Como um restaurante fica isolado do outro
+
+O banco (PostgreSQL) tem **Row Level Security** ligada em toda tabela de negócio. A cada requisição,
+a API informa ao banco qual restaurante está logado, e o próprio banco esconde e bloqueia as linhas
+dos outros. Mesmo que um dia exista um erro no código da API, o banco continua barrando o acesso.
+
+O teste `apps/api/test/isolamento.e2e-spec.ts` prova isso: o restaurante A tenta ler, alterar, apagar
+e gravar dados do restaurante B, e o banco recusa tudo. Esse teste também falha se alguém criar uma
+tabela nova com `restaurante_id` e esquecer de ligar a proteção.
+
 ## Como rodar no seu computador
 
 Você precisa ter instalado: [Node.js 22](https://nodejs.org), [pnpm](https://pnpm.io/installation) e [Docker Desktop](https://www.docker.com/products/docker-desktop/).
@@ -35,7 +45,10 @@ cp .env.example .env
 # 3. Subir o banco de dados e o Redis
 docker compose up -d
 
-# 4. Ligar a API e o site
+# 4. Criar as tabelas no banco
+pnpm db:migrar
+
+# 5. Ligar a API e o site
 pnpm dev
 ```
 
@@ -46,6 +59,7 @@ Depois abra <http://localhost:3000>. A tela deve mostrar a data de hoje e a mens
 | Comando | O que faz |
 | --- | --- |
 | `pnpm dev` | Liga a API (porta 3001) e o site (porta 3000) |
+| `pnpm db:migrar` | Cria ou atualiza as tabelas do banco |
 | `pnpm test` | Roda todos os testes automáticos |
 | `pnpm lint` | Procura erros de estilo no código |
 | `pnpm typecheck` | Confere os tipos do TypeScript |

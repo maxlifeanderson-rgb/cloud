@@ -1,7 +1,14 @@
-import { Module } from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
+import { PrismaModule } from './prisma/prisma.module';
 import { SaudeController } from './saude/saude.controller';
+import { ContextoMiddleware } from './tenant/contexto.middleware';
 
 @Module({
+  imports: [PrismaModule],
   controllers: [SaudeController],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer.apply(ContextoMiddleware).forRoutes('*path');
+  }
+}
