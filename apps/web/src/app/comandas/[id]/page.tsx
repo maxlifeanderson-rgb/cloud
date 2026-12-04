@@ -15,6 +15,7 @@ import { useParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { Aviso } from '@/components/ui';
 import { chamarApi, ErroApi } from '@/lib/api';
+import { useAvisoFila } from '@/lib/usar-aviso-fila';
 import { useUsuarioLogado } from '@/lib/usar-sessao';
 
 const CORES: Record<StatusItem, string> = {
@@ -44,6 +45,8 @@ export default function PaginaComanda() {
   useEffect(() => {
     if (usuario) carregar();
   }, [usuario, carregar]);
+  // Atualiza sozinha quando a cozinha muda um item (ex.: ficou pronto).
+  useAvisoFila(!!usuario, carregar);
 
   async function acao(caminho: string, opcoes: RequestInit = { method: 'POST' }) {
     setErro(null);
@@ -59,6 +62,16 @@ export default function PaginaComanda() {
     if (qual === 'transferir') setMesas(await chamarApi<MesaResposta[]>('/mesas'));
     else setOutras((await chamarApi<ComandaResumo[]>('/comandas')).filter((c) => c.id !== id));
     setPainel(qual);
+  }
+
+  async function entregar(itemId: string) {
+    setErro(null);
+    try {
+      await chamarApi('/cozinha/status', { method: 'POST', body: JSON.stringify({ itemIds: [itemId], status: 'entregue' }) });
+    } catch (e) {
+      setErro(e instanceof ErroApi ? e.message : 'Não foi possível marcar como entregue');
+    }
+    carregar();
   }
 
   function cancelar(itemId: string, nome: string) {
@@ -110,6 +123,14 @@ export default function PaginaComanda() {
             </div>
             <div className="flex shrink-0 flex-col items-end gap-1">
               <span className="font-semibold">{formatarReais(item.totalCentavos)}</span>
+              {item.status === 'pronto' && (
+                <button
+                  onClick={() => entregar(item.id)}
+                  className="rounded-lg bg-green-700 px-3 py-1 text-sm font-semibold text-white"
+                >
+                  Entregue
+                </button>
+              )}
               {item.status === 'pendente' && (
                 <button
                   onClick={() => acao(`/comandas/${id}/itens/${item.id}`, { method: 'DELETE' })}
