@@ -70,6 +70,12 @@ Senha de todos: `senha123` (só para testes no seu computador).
 | Garçom | `garcom@cantina.exemplo` | `garcom@bistro.exemplo` |
 | Cozinha | `cozinha@cantina.exemplo` | `cozinha@bistro.exemplo` |
 
+## Auditoria
+
+Toda alteração em cadastros fica registrada na tabela `auditoria`: quem mudou, o quê, quando, e como era
+antes e depois. Senhas nunca aparecem nela. O sistema só consegue gravar e ler a auditoria; alterar ou
+apagar é bloqueado pelo próprio banco.
+
 ## Perfis de acesso
 
 Toda rota da API declara quais perfis podem usá-la. Uma rota que esquecer de declarar fica bloqueada

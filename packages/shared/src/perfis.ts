@@ -22,7 +22,7 @@ export const AREAS = {
   estoque: { nome: 'Estoque', perfis: ['dono', 'gerente'] },
   relatorios: { nome: 'Relatórios', perfis: ['dono', 'gerente'] },
   usuarios: { nome: 'Usuários', perfis: ['dono', 'gerente'] },
-  restaurante: { nome: 'Dados do restaurante', perfis: ['dono'] },
+  restaurante: { nome: 'Dados do restaurante', perfis: ['dono', 'gerente'] }, // gerente só vê
 } as const satisfies Record<string, { nome: string; perfis: readonly Perfil[] }>;
 
 export type Area = keyof typeof AREAS;
