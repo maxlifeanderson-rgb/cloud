@@ -6,7 +6,8 @@ import { z } from 'zod';
 carregarEnv({ path: resolve(__dirname, '../../../.env'), quiet: true });
 
 const envSchema = z.object({
-  API_PORT: z.coerce.number().int().default(3001),
+  // Em servidores como o Railway a porta vem em PORT.
+  API_PORT: z.coerce.number().int().default(Number(process.env.PORT ?? 3001)),
   WEB_URL: z.string().url().default('http://localhost:3000'),
 });
 
