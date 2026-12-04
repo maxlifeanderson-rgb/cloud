@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { z } from 'zod';
 
 // Lê o .env da raiz do projeto (as variáveis já definidas no sistema têm prioridade).
-carregarEnv({ path: resolve(__dirname, '../../../.env') });
+carregarEnv({ path: resolve(__dirname, '../../../.env'), quiet: true });
 
 const envSchema = z.object({
   API_PORT: z.coerce.number().int().default(3001),

@@ -1,0 +1,154 @@
+// Modelo de dados do ERP.
+// Regras:
+// - Toda tabela de negócio tem restaurante_id e Row Level Security (ver migração "rls").
+// - Dinheiro sempre em centavos (Int). Quantidade de estoque sempre Decimal.
+// - Nomes das tabelas e colunas no banco em português e snake_case.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Perfil {
+  dono
+  gerente
+  caixa
+  garcom
+  cozinha
+
+  @@map("perfil")
+}
+
+enum AcaoAuditoria {
+  criar
+  alterar
+  excluir
+
+  @@map("acao_auditoria")
+}
+
+model Restaurante {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nome              String
+  nomeFantasia      String?  @map("nome_fantasia")
+  cnpj              String   @unique @db.Char(14)
+  inscricaoEstadual String?  @map("inscricao_estadual")
+  telefone          String?
+  cep               String?  @db.Char(8)
+  logradouro        String?
+  numero            String?
+  complemento       String?
+  bairro            String?
+  cidade            String?
+  uf                String?  @db.Char(2)
+  fusoHorario       String   @default("America/Sao_Paulo") @map("fuso_horario")
+  ativo             Boolean  @default(true)
+  criadoEm          DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm      DateTime @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  usuarios   Usuario[]
+  sessoes    Sessao[]
+  auditorias Auditoria[]
+  categorias Categoria[]
+  produtos   Produto[]
+
+  @@map("restaurante")
+}
+
+model Usuario {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  restauranteId String    @map("restaurante_id") @db.Uuid
+  nome          String
+  email         String    @unique
+  senhaHash     String    @map("senha_hash")
+  perfil        Perfil
+  ativo         Boolean   @default(true)
+  ultimoLoginEm DateTime? @map("ultimo_login_em") @db.Timestamptz(3)
+  criadoEm      DateTime  @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm  DateTime  @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  restaurante Restaurante @relation(fields: [restauranteId], references: [id])
+  sessoes     Sessao[]
+  auditorias  Auditoria[]
+
+  @@index([restauranteId])
+  @@map("usuario")
+}
+
+model Sessao {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  usuarioId     String    @map("usuario_id") @db.Uuid
+  restauranteId String    @map("restaurante_id") @db.Uuid
+  tokenHash     String    @unique @map("token_hash")
+  expiraEm      DateTime  @map("expira_em") @db.Timestamptz(3)
+  revogadaEm    DateTime? @map("revogada_em") @db.Timestamptz(3)
+  ip            String?
+  userAgent     String?   @map("user_agent")
+  criadoEm      DateTime  @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm  DateTime  @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  usuario     Usuario     @relation(fields: [usuarioId], references: [id])
+  restaurante Restaurante @relation(fields: [restauranteId], references: [id])
+
+  @@index([restauranteId])
+  @@index([usuarioId])
+  @@map("sessao")
+}
+
+model Auditoria {
+  id            String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  restauranteId String        @map("restaurante_id") @db.Uuid
+  usuarioId     String?       @map("usuario_id") @db.Uuid
+  entidade      String
+  entidadeId    String        @map("entidade_id")
+  acao          AcaoAuditoria
+  antes         Json?
+  depois        Json?
+  criadoEm      DateTime      @default(now()) @map("criado_em") @db.Timestamptz(3)
+
+  restaurante Restaurante @relation(fields: [restauranteId], references: [id])
+  usuario     Usuario?    @relation(fields: [usuarioId], references: [id])
+
+  @@index([restauranteId, entidade, entidadeId])
+  @@map("auditoria")
+}
+
+model Categoria {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  restauranteId String   @map("restaurante_id") @db.Uuid
+  nome          String
+  ordem         Int      @default(0)
+  ativo         Boolean  @default(true)
+  criadoEm      DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm  DateTime @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  restaurante Restaurante @relation(fields: [restauranteId], references: [id])
+  produtos    Produto[]
+
+  @@index([restauranteId])
+  @@map("categoria")
+}
+
+model Produto {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  restauranteId String   @map("restaurante_id") @db.Uuid
+  categoriaId   String   @map("categoria_id") @db.Uuid
+  nome          String
+  descricao     String?
+  precoCentavos Int      @map("preco_centavos")
+  disponivel    Boolean  @default(true)
+  ativo         Boolean  @default(true)
+  criadoEm      DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm  DateTime @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  restaurante Restaurante @relation(fields: [restauranteId], references: [id])
+  categoria   Categoria   @relation(fields: [categoriaId], references: [id])
+
+  @@index([restauranteId])
+  @@index([categoriaId])
+  @@map("produto")
+}
