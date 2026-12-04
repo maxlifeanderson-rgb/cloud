@@ -10,6 +10,7 @@ import { apagarSessao, buscarUsuarioAtual, ErroApi, sair } from '@/lib/api';
 const PAGINAS: Partial<Record<Area, string>> = {
   comandas: '/comandas',
   cozinha: '/cozinha',
+  caixa: '/caixa',
   cardapio: '/painel/cardapio',
   restaurante: '/painel/restaurante',
   usuarios: '/painel/usuarios',

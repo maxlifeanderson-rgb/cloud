@@ -4,6 +4,7 @@ import {
   formatarReais,
   NOMES_STATUS_COMANDA,
   NOMES_STATUS_ITEM,
+  PERFIS_CAIXA,
   PERFIS_SUPERVISAO,
   type ComandaDetalhe,
   type ComandaResumo,
@@ -86,9 +87,10 @@ export default function PaginaComanda() {
   const aberta = comanda.status === 'aberta';
   const emUso = aberta || comanda.status === 'conta_pedida';
   const supervisor = usuario ? PERFIS_SUPERVISAO.includes(usuario.perfil) : false;
+  const operaCaixa = usuario ? PERFIS_CAIXA.includes(usuario.perfil) : false;
 
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-4 px-4 py-5 pb-40">
+    <main className="mx-auto flex max-w-2xl flex-col gap-4 px-4 py-5 pb-60">
       <header className="flex items-center gap-3">
         <Link href="/comandas" className="rounded-lg border border-slate-300 px-3 py-2 text-sm">
           ← Mesas
@@ -214,6 +216,11 @@ export default function PaginaComanda() {
             <span>Total</span>
             <span>{formatarReais(comanda.totalCentavos)}</span>
           </div>
+          {emUso && operaCaixa && comanda.itensPendentes === 0 && comanda.totalCentavos > 0 && (
+            <Link href={`/caixa/cobrar/${id}`} className="rounded-lg bg-green-700 py-3 text-center font-semibold text-white">
+              Cobrar
+            </Link>
+          )}
           {aberta && (
             <div className="grid grid-cols-2 gap-2">
               <Link href={`/comandas/${id}/adicionar`} className="rounded-lg border-2 border-slate-900 py-3 text-center font-semibold">
