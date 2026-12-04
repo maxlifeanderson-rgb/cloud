@@ -48,11 +48,33 @@ docker compose up -d
 # 4. Criar as tabelas no banco
 pnpm db:migrar
 
-# 5. Ligar a API e o site
+# 5. Criar os dados de exemplo (2 restaurantes, usuários e cardápio)
+pnpm db:exemplo
+
+# 6. Ligar a API e o site
 pnpm dev
 ```
 
 Depois abra <http://localhost:3000>. A tela deve mostrar a data de hoje e a mensagem **"API ok"**.
+Clique em **Entrar** e use um dos usuários de exemplo.
+
+## Usuários de exemplo
+
+Senha de todos: `senha123` (só para testes no seu computador).
+
+| Perfil | Cantina da Praça | Bistrô Aurora |
+| --- | --- | --- |
+| Dono | `dono@cantina.exemplo` | `dono@bistro.exemplo` |
+| Gerente | `gerente@cantina.exemplo` | `gerente@bistro.exemplo` |
+| Caixa | `caixa@cantina.exemplo` | `caixa@bistro.exemplo` |
+| Garçom | `garcom@cantina.exemplo` | `garcom@bistro.exemplo` |
+| Cozinha | `cozinha@cantina.exemplo` | `cozinha@bistro.exemplo` |
+
+## Perfis de acesso
+
+Toda rota da API declara quais perfis podem usá-la. Uma rota que esquecer de declarar fica bloqueada
+para todos, para nada ficar aberto por engano. A tabela de áreas por perfil está em
+`packages/shared/src/perfis.ts`.
 
 ## Comandos úteis
 
@@ -60,6 +82,8 @@ Depois abra <http://localhost:3000>. A tela deve mostrar a data de hoje e a mens
 | --- | --- |
 | `pnpm dev` | Liga a API (porta 3001) e o site (porta 3000) |
 | `pnpm db:migrar` | Cria ou atualiza as tabelas do banco |
+| `pnpm db:exemplo` | Cria os dados de exemplo (pode rodar de novo, não duplica) |
+| `pnpm test:tela` | Roda os testes de tela no navegador (depois de `pnpm build`) |
 | `pnpm test` | Roda todos os testes automáticos |
 | `pnpm lint` | Procura erros de estilo no código |
 | `pnpm typecheck` | Confere os tipos do TypeScript |

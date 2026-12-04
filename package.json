@@ -11,7 +11,9 @@
     "lint": "eslint .",
     "typecheck": "pnpm --filter @erp/shared build && pnpm -r typecheck",
     "test": "pnpm --filter @erp/shared build && pnpm -r test",
-    "db:migrar": "pnpm --filter @erp/api db:deploy"
+    "db:migrar": "pnpm --filter @erp/api db:deploy",
+    "db:exemplo": "pnpm --filter @erp/api db:seed",
+    "test:tela": "pnpm --filter @erp/web test:tela"
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",
