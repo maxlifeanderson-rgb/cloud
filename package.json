@@ -1,0 +1,20 @@
+{
+  "name": "erp-restaurante",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "pnpm --filter @erp/shared build && pnpm -r --parallel --filter @erp/api --filter @erp/web dev",
+    "build": "pnpm -r build",
+    "lint": "eslint .",
+    "typecheck": "pnpm --filter @erp/shared build && pnpm -r typecheck",
+    "test": "pnpm --filter @erp/shared build && pnpm -r test"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "eslint": "9.39.5",
+    "globals": "16.4.0",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.74.0"
+  }
+}
