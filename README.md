@@ -98,6 +98,16 @@ para todos, para nada ficar aberto por engano. A tabela de áreas por perfil est
   impressora, crie outra classe com a interface `Impressora` e troque o provider no `cozinha.module.ts`.
 - Os avisos ficam na memória do processo. Com mais de uma instância da API, trocar por Redis pub/sub.
 
+## Caixa (PDV)
+
+- Tela `/caixa` (dono, gerente e caixa): abre o caixa com o troco inicial, faz sangria e suprimento,
+  mostra as comandas abertas (conta pedida primeiro) e fecha o caixa comparando o dinheiro contado com o esperado.
+- Venda no balcão usa uma comanda sem mesa: lança os itens, envia para a cozinha e cobra.
+- Cobrar (`/caixa/cobrar/:id`): taxa de serviço de 10% opcional (marcada para mesa), desconto, divisão da conta
+  em partes iguais e vários pagamentos (dinheiro com troco, crédito, débito, Pix manual). A soma precisa bater com o total.
+- Só um caixa aberto por restaurante. Caixa, vendas e pagamentos não podem ser apagados pelo app (o papel `erp_app` não tem DELETE).
+- Dinheiro esperado na gaveta = troco inicial + suprimentos − sangrias + vendas em dinheiro.
+
 ## Comandos úteis
 
 | Comando | O que faz |

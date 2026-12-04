@@ -99,6 +99,10 @@ model Restaurante {
   comandas         Comanda[]
   itensComanda     ItemComanda[]
   itensAdicionais  ItemComandaAdicional[]
+  caixas           Caixa[]
+  movimentosCaixa  MovimentoCaixa[]
+  vendas           Venda[]
+  pagamentos       Pagamento[]
 
   @@map("restaurante")
 }
@@ -115,12 +119,16 @@ model Usuario {
   criadoEm      DateTime  @default(now()) @map("criado_em") @db.Timestamptz(3)
   atualizadoEm  DateTime  @updatedAt @map("atualizado_em") @db.Timestamptz(3)
 
-  restaurante     Restaurante   @relation(fields: [restauranteId], references: [id])
+  restaurante     Restaurante      @relation(fields: [restauranteId], references: [id])
   sessoes         Sessao[]
   auditorias      Auditoria[]
-  comandas        Comanda[]     @relation("garcom")
-  itensLancados   ItemComanda[] @relation("lancadoPor")
-  itensCancelados ItemComanda[] @relation("canceladoPor")
+  comandas        Comanda[]        @relation("garcom")
+  itensLancados   ItemComanda[]    @relation("lancadoPor")
+  itensCancelados ItemComanda[]    @relation("canceladoPor")
+  caixasAbertos   Caixa[]          @relation("abertoPor")
+  caixasFechados  Caixa[]          @relation("fechadoPor")
+  movimentosCaixa MovimentoCaixa[]
+  vendas          Venda[]
 
   @@unique([id, restauranteId], map: "usuario_id_restaurante_key")
   @@index([restauranteId])
@@ -299,6 +307,7 @@ model Comanda {
   juntadaEm   Comanda?      @relation("juntada", fields: [juntadaEmId, restauranteId], references: [id, restauranteId], map: "comanda_juntada_mesmo_restaurante_fkey")
   juntadas    Comanda[]     @relation("juntada")
   itens       ItemComanda[]
+  venda       Venda?
 
   @@unique([restauranteId, numero])
   @@unique([id, restauranteId], map: "comanda_id_restaurante_key")
@@ -358,4 +367,115 @@ model ItemComandaAdicional {
 
   @@index([itemId])
   @@map("item_comanda_adicional")
+}
+
+enum FormaPagamento {
+  dinheiro
+  cartao_credito
+  cartao_debito
+  pix_manual
+
+  @@map("forma_pagamento")
+}
+
+enum TipoMovimentoCaixa {
+  sangria
+  suprimento
+
+  @@map("tipo_movimento_caixa")
+}
+
+/// Um turno de caixa: abre com um troco inicial e fecha com o dinheiro contado.
+/// Só pode haver um caixa aberto por restaurante (índice parcial na migração).
+model Caixa {
+  id                    String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  restauranteId         String    @map("restaurante_id") @db.Uuid
+  abertoPorId           String    @map("aberto_por_id") @db.Uuid
+  abertoEm              DateTime  @default(now()) @map("aberto_em") @db.Timestamptz(3)
+  valorInicialCentavos  Int       @map("valor_inicial_centavos")
+  fechadoPorId          String?   @map("fechado_por_id") @db.Uuid
+  fechadoEm             DateTime? @map("fechado_em") @db.Timestamptz(3)
+  /// Dinheiro que deveria estar na gaveta no fechamento (inicial + suprimentos - sangrias + vendas em dinheiro).
+  valorEsperadoCentavos Int?      @map("valor_esperado_centavos")
+  valorContadoCentavos  Int?      @map("valor_contado_centavos")
+  observacaoFechamento  String?   @map("observacao_fechamento")
+  criadoEm              DateTime  @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm          DateTime  @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  restaurante Restaurante      @relation(fields: [restauranteId], references: [id])
+  abertoPor   Usuario          @relation("abertoPor", fields: [abertoPorId, restauranteId], references: [id, restauranteId], map: "caixa_aberto_por_mesmo_restaurante_fkey")
+  fechadoPor  Usuario?         @relation("fechadoPor", fields: [fechadoPorId, restauranteId], references: [id, restauranteId], map: "caixa_fechado_por_mesmo_restaurante_fkey")
+  movimentos  MovimentoCaixa[]
+  vendas      Venda[]
+
+  @@unique([id, restauranteId], map: "caixa_id_restaurante_key")
+  @@index([restauranteId, abertoEm])
+  @@map("caixa")
+}
+
+/// Sangria (retirada de dinheiro da gaveta) e suprimento (colocar dinheiro).
+model MovimentoCaixa {
+  id            String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  restauranteId String             @map("restaurante_id") @db.Uuid
+  caixaId       String             @map("caixa_id") @db.Uuid
+  tipo          TipoMovimentoCaixa
+  valorCentavos Int                @map("valor_centavos")
+  motivo        String
+  usuarioId     String             @map("usuario_id") @db.Uuid
+  criadoEm      DateTime           @default(now()) @map("criado_em") @db.Timestamptz(3)
+
+  restaurante Restaurante @relation(fields: [restauranteId], references: [id])
+  caixa       Caixa       @relation(fields: [caixaId, restauranteId], references: [id, restauranteId], map: "movimento_caixa_caixa_mesmo_restaurante_fkey")
+  usuario     Usuario     @relation(fields: [usuarioId, restauranteId], references: [id, restauranteId], map: "movimento_caixa_usuario_mesmo_restaurante_fkey")
+
+  @@index([caixaId])
+  @@map("movimento_caixa")
+}
+
+/// Fechamento de uma comanda (de mesa ou de balcão) no caixa.
+model Venda {
+  id                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  restauranteId       String   @map("restaurante_id") @db.Uuid
+  caixaId             String   @map("caixa_id") @db.Uuid
+  comandaId           String   @map("comanda_id") @db.Uuid
+  operadorId          String   @map("operador_id") @db.Uuid
+  subtotalCentavos    Int      @map("subtotal_centavos")
+  taxaServicoCentavos Int      @map("taxa_servico_centavos")
+  descontoCentavos    Int      @map("desconto_centavos")
+  totalCentavos       Int      @map("total_centavos")
+  criadoEm            DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm        DateTime @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  restaurante Restaurante @relation(fields: [restauranteId], references: [id])
+  caixa       Caixa       @relation(fields: [caixaId, restauranteId], references: [id, restauranteId], map: "venda_caixa_mesmo_restaurante_fkey")
+  comanda     Comanda     @relation(fields: [comandaId, restauranteId], references: [id, restauranteId], map: "venda_comanda_mesmo_restaurante_fkey")
+  operador    Usuario     @relation(fields: [operadorId, restauranteId], references: [id, restauranteId], map: "venda_operador_mesmo_restaurante_fkey")
+  pagamentos  Pagamento[]
+
+  @@unique([id, restauranteId], map: "venda_id_restaurante_key")
+  @@unique([comandaId, restauranteId], map: "venda_uma_por_comanda")
+  @@index([restauranteId, criadoEm])
+  @@index([caixaId])
+  @@map("venda")
+}
+
+/// Uma forma de pagamento usada numa venda (a conta pode ser dividida em vários).
+model Pagamento {
+  id               String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  restauranteId    String         @map("restaurante_id") @db.Uuid
+  vendaId          String         @map("venda_id") @db.Uuid
+  forma            FormaPagamento
+  /// Quanto desta conta foi pago com esta forma.
+  valorCentavos    Int            @map("valor_centavos")
+  /// Só dinheiro: quanto o cliente entregou. troco = recebido - valor.
+  recebidoCentavos Int?           @map("recebido_centavos")
+  trocoCentavos    Int            @default(0) @map("troco_centavos")
+  criadoEm         DateTime       @default(now()) @map("criado_em") @db.Timestamptz(3)
+
+  restaurante Restaurante @relation(fields: [restauranteId], references: [id])
+  venda       Venda       @relation(fields: [vendaId, restauranteId], references: [id, restauranteId], onDelete: Cascade, map: "pagamento_venda_mesmo_restaurante_fkey")
+
+  @@index([vendaId])
+  @@index([restauranteId, forma])
+  @@map("pagamento")
 }

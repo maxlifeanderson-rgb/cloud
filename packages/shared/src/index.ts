@@ -4,5 +4,6 @@ export * from './cardapio';
 export * from './comandas';
 export * from './cozinha';
 export * from './dinheiro';
+export * from './pdv';
 export * from './perfis';
 export * from './saude';

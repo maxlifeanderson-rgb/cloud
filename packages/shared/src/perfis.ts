@@ -15,7 +15,7 @@ export const NOMES_PERFIS: Record<Perfil, string> = {
 
 /** Áreas do sistema e quais perfis podem entrar em cada uma. */
 export const AREAS = {
-  comandas: { nome: 'Comandas', perfis: ['dono', 'gerente', 'garcom'] },
+  comandas: { nome: 'Comandas', perfis: ['dono', 'gerente', 'caixa', 'garcom'] },
   cozinha: { nome: 'Cozinha', perfis: ['dono', 'gerente', 'cozinha'] },
   caixa: { nome: 'Caixa (PDV)', perfis: ['dono', 'gerente', 'caixa'] },
   cardapio: { nome: 'Cardápio', perfis: ['dono', 'gerente'] },
