@@ -12,6 +12,9 @@ import { Prisma } from '@prisma/client';
 import { registrarAuditoria } from '../auditoria/auditoria';
 import { contextoAtual } from '../tenant/contexto';
 import { TenantService } from '../tenant/tenant.service';
+import { CozinhaService } from '../cozinha/cozinha.service';
+import { EventosPedidos } from '../cozinha/eventos.service';
+import type { PedidoParaImprimir } from '../cozinha/impressora';
 
 type Tx = Prisma.TransactionClient;
 
@@ -70,7 +73,18 @@ function paraResumo(c: ComandaCompleta): ComandaResumo {
 
 @Injectable()
 export class ComandasService {
-  constructor(private readonly tenant: TenantService) {}
+  constructor(
+    private readonly tenant: TenantService,
+    private readonly cozinha: CozinhaService,
+    private readonly eventos: EventosPedidos,
+  ) {}
+
+  /** Avisa as telas da cozinha depois que a transação gravou. */
+  private async avisarFila<T>(promessa: Promise<T>): Promise<T> {
+    const resultado = await promessa;
+    this.eventos.filaMudou(this.ctx().restauranteId);
+    return resultado;
+  }
 
   private ctx() {
     const ctx = contextoAtual();
@@ -231,8 +245,9 @@ export class ComandasService {
     });
   }
 
-  enviar(comandaId: string): Promise<ComandaDetalhe> {
-    return this.tenant.executar(async (tx) => {
+  async enviar(comandaId: string): Promise<ComandaDetalhe> {
+    const { restauranteId } = this.ctx();
+    const { detalhe, impressao } = await this.tenant.executar(async (tx) => {
       const comanda = await this.buscar(tx, comandaId);
       const pendentes = comanda.itens.filter((i) => i.status === 'pendente');
       if (pendentes.length === 0) throw new BadRequestException('Não há itens novos para enviar');
@@ -252,13 +267,34 @@ export class ComandasService {
         acao: 'alterar',
         depois: { enviados: pendentes.map((i) => ({ id: i.id, produto: i.nomeProduto, quantidade: i.quantidade })) },
       });
-      return paraDetalhe(await this.buscar(tx, comandaId));
+      // Um papel por setor (cozinha, bar) com os itens deste envio.
+      const impressao: PedidoParaImprimir[] = [];
+      for (const setor of ['cozinha', 'bar'] as const) {
+        const doSetor = pendentes.filter((i) => i.setorPreparo === setor);
+        if (doSetor.length === 0) continue;
+        impressao.push({
+          restauranteId,
+          setor,
+          comandaNumero: comanda.numero,
+          mesaNumero: comanda.mesa?.numero ?? null,
+          garcom: comanda.garcom.nome,
+          itens: doSetor.map((i) => ({
+            quantidade: i.quantidade,
+            nome: i.nomeProduto,
+            adicionais: i.adicionais.map((a) => a.nome),
+            observacao: i.observacao,
+          })),
+        });
+      }
+      return { detalhe: paraDetalhe(await this.buscar(tx, comandaId)), impressao };
     });
+    await this.cozinha.pedidoEnviado(restauranteId, impressao);
+    return detalhe;
   }
 
   cancelarItem(comandaId: string, itemId: string, motivo: string): Promise<ComandaDetalhe> {
     const ctx = this.ctx();
-    return this.tenant.executar(async (tx) => {
+    return this.avisarFila(this.tenant.executar(async (tx) => {
       const comanda = await this.buscar(tx, comandaId);
       if (comanda.status === 'fechada') throw new BadRequestException('Comanda já fechada');
       const item = comanda.itens.find((i) => i.id === itemId);
@@ -281,11 +317,11 @@ export class ComandasService {
         depois: { status: depois.status, motivo },
       });
       return paraDetalhe(await this.buscar(tx, comandaId));
-    });
+    }));
   }
 
   transferir(comandaId: string, mesaId: string | null): Promise<ComandaDetalhe> {
-    return this.tenant.executar(async (tx) => {
+    return this.avisarFila(this.tenant.executar(async (tx) => {
       const comanda = await this.buscarEmUso(tx, comandaId);
       if (mesaId) {
         const mesa = await tx.mesa.findFirst({ where: { id: mesaId, ativo: true } });
@@ -300,12 +336,12 @@ export class ComandasService {
         depois: { mesaId },
       });
       return paraDetalhe(await this.buscar(tx, comandaId));
-    });
+    }));
   }
 
   /** Junta a comanda de origem nesta: os itens passam para cá e a origem fica marcada como juntada. */
   juntar(destinoId: string, origemId: string): Promise<ComandaDetalhe> {
-    return this.tenant.executar(async (tx) => {
+    return this.avisarFila(this.tenant.executar(async (tx) => {
       if (destinoId === origemId) throw new BadRequestException('Escolha outra comanda para juntar');
       await this.buscarEmUso(tx, destinoId);
       const origem = await this.buscarEmUso(tx, origemId);
@@ -323,7 +359,7 @@ export class ComandasService {
         depois: { juntouComanda: origem.numero, itens: origem.itens.length },
       });
       return paraDetalhe(await this.buscar(tx, destinoId));
-    });
+    }));
   }
 
   pedirConta(comandaId: string): Promise<ComandaDetalhe> {

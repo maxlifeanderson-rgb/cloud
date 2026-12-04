@@ -3,12 +3,13 @@ import { AuthModule } from './auth/auth.module';
 import { CadastrosModule } from './cadastros.module';
 import { CardapioModule } from './cardapio/cardapio.module';
 import { ComandasModule } from './comandas/comandas.module';
+import { CozinhaModule } from './cozinha/cozinha.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { SaudeController } from './saude/saude.controller';
 import { ContextoMiddleware } from './tenant/contexto.middleware';
 
 @Module({
-  imports: [PrismaModule, AuthModule, CadastrosModule, CardapioModule, ComandasModule],
+  imports: [PrismaModule, AuthModule, CadastrosModule, CardapioModule, ComandasModule, CozinhaModule],
   controllers: [SaudeController],
 })
 export class AppModule implements NestModule {

@@ -85,6 +85,19 @@ Toda rota da API declara quais perfis podem usá-la. Uma rota que esquecer de de
 para todos, para nada ficar aberto por engano. A tabela de áreas por perfil está em
 `packages/shared/src/perfis.ts`.
 
+## Cozinha em tempo real
+
+- A tela `/cozinha` (pensada para tablet) mostra os pedidos em três colunas: Novos, Em preparo e Prontos,
+  com abas Tudo / Cozinha / Bar. Pedido com 15 minutos ou mais fica com o tempo em vermelho.
+- Quando o garçom envia ou a cozinha muda um item, a API avisa pelo WebSocket (`/ws`, socket.io) e as telas
+  buscam a fila de novo. O aviso não leva dados; a busca passa pelos perfis e pelo RLS. A cada 30 s a tela
+  busca de qualquer jeito, caso a conexão caia.
+- Etapas: novo → em preparo → pronto → entregue, sem pular. Só cozinha, gerente e dono mudam o preparo;
+  garçom e caixa só marcam entregue.
+- Impressão por setor: `apps/api/src/cozinha/impressora.ts`. Hoje só registra no log; para ligar uma
+  impressora, crie outra classe com a interface `Impressora` e troque o provider no `cozinha.module.ts`.
+- Os avisos ficam na memória do processo. Com mais de uma instância da API, trocar por Redis pub/sub.
+
 ## Comandos úteis
 
 | Comando | O que faz |
