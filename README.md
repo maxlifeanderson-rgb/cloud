@@ -120,6 +120,16 @@ para todos, para nada ficar aberto por engano. A tabela de áreas por perfil est
   falta de estoque. Adicionais ainda não têm ficha.
 - Quantidades trafegam como texto decimal ("0.150") e são gravadas como decimal(14,3), sem float.
 
+## Relatórios
+
+- Tela `/painel/relatorios` (dono e gerente), com período (hoje, 7 dias, 30 dias ou datas livres, até 1 ano):
+  - Vendas: total, número de vendas, ticket médio, taxa de serviço; por dia, por forma de pagamento, por garçom
+    (com os 10% de cada um) e por produto (valor dos itens, sem taxa e desconto; itens cancelados não entram).
+  - Caixas: cada caixa aberto no período, com vendas e se o dinheiro bateu no fechamento (toque para ver o resumo completo).
+  - Estoque baixo: insumos no mínimo ou abaixo.
+- Os dias são cortados no fuso do restaurante (`restaurante.fuso_horario`). Venda às 23:30 conta no dia certo.
+- Só consultas, sem tabelas novas; rodam na transação do restaurante, então o RLS também filtra o SQL.
+
 ## Comandos úteis
 
 | Comando | O que faz |

@@ -7,4 +7,5 @@ export * from './dinheiro';
 export * from './estoque';
 export * from './pdv';
 export * from './perfis';
+export * from './relatorios';
 export * from './saude';
