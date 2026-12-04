@@ -75,6 +75,36 @@ const GRUPOS_EXEMPLO: Record<string, { nome: string; minimo: number; maximo: num
   },
 };
 
+/** Insumos de exemplo: [nome, unidade, mínimo, saldo inicial] e fichas técnicas por produto. */
+const ESTOQUE_EXEMPLO: Record<
+  string,
+  { insumos: [string, 'un' | 'kg' | 'g' | 'l' | 'ml', string, string][]; fichas: Record<string, [string, string][]> }
+> = {
+  cantina: {
+    insumos: [
+      ['Massa de espaguete', 'kg', '2', '8'],
+      ['Molho de tomate', 'l', '1', '5'],
+      ['Queijo parmesão', 'kg', '0.5', '0.4'],
+      ['Refrigerante lata', 'un', '24', '48'],
+    ],
+    fichas: {
+      'Espaguete ao sugo': [['Massa de espaguete', '0.2'], ['Molho de tomate', '0.15'], ['Queijo parmesão', '0.02']],
+      'Refrigerante lata': [['Refrigerante lata', '1']],
+    },
+  },
+  bistro: {
+    insumos: [
+      ['Arroz arbóreo', 'kg', '2', '6'],
+      ['Cogumelos', 'kg', '1', '1.5'],
+      ['Água com gás', 'un', '12', '30'],
+    ],
+    fichas: {
+      'Risoto de cogumelos': [['Arroz arbóreo', '0.12'], ['Cogumelos', '0.1']],
+      'Água com gás': [['Água com gás', '1']],
+    },
+  },
+};
+
 const PERFIS: Perfil[] = ['dono', 'gerente', 'caixa', 'garcom', 'cozinha'];
 const NOMES: Record<Perfil, string> = {
   dono: 'Dono',
@@ -155,6 +185,30 @@ async function main() {
         update: {},
         create: { restauranteId: restaurante.id, numero },
       });
+    }
+
+    const estoque = ESTOQUE_EXEMPLO[r.slug];
+    if (estoque) {
+      for (const [nome, unidade, minimo, inicial] of estoque.insumos) {
+        const existe = await prisma.insumo.findFirst({ where: { restauranteId: restaurante.id, nome } });
+        if (existe) continue;
+        const insumo = await prisma.insumo.create({
+          data: { restauranteId: restaurante.id, nome, unidade, estoqueMinimo: minimo },
+        });
+        await prisma.movimentoEstoque.create({
+          data: { restauranteId: restaurante.id, insumoId: insumo.id, tipo: 'entrada', quantidade: inicial, motivo: 'Estoque inicial' },
+        });
+      }
+      for (const [nomeProduto, itens] of Object.entries(estoque.fichas)) {
+        const produto = await prisma.produto.findFirst({ where: { restauranteId: restaurante.id, nome: nomeProduto } });
+        if (!produto || (await prisma.fichaTecnica.count({ where: { produtoId: produto.id } })) > 0) continue;
+        for (const [nomeInsumo, quantidade] of itens) {
+          const insumo = await prisma.insumo.findFirstOrThrow({ where: { restauranteId: restaurante.id, nome: nomeInsumo } });
+          await prisma.fichaTecnica.create({
+            data: { restauranteId: restaurante.id, produtoId: produto.id, insumoId: insumo.id, quantidade },
+          });
+        }
+      }
     }
 
     console.log(`✔ ${r.nomeFantasia}: usuários ${PERFIS.map((p) => `${p}@${r.slug}.exemplo`).join(', ')}`);
