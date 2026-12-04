@@ -1,9 +1,16 @@
 'use client';
 
 import { AREAS, NOMES_PERFIS, podeAcessar, type Area, type UsuarioLogado } from '@erp/shared';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { apagarSessao, buscarUsuarioAtual, ErroApi, sair } from '@/lib/api';
+
+// Áreas que já têm tela. As outras aparecem como "Em breve".
+const PAGINAS: Partial<Record<Area, string>> = {
+  restaurante: '/painel/restaurante',
+  usuarios: '/painel/usuarios',
+};
 
 export default function Painel() {
   const router = useRouter();
@@ -46,12 +53,19 @@ export default function Painel() {
         </button>
       </header>
       <section aria-label="Áreas disponíveis" className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        {areas.map((area) => (
-          <div key={area} className="rounded-xl bg-white p-4 shadow">
-            <p className="font-semibold">{AREAS[area].nome}</p>
-            <p className="text-xs text-slate-500">Em breve</p>
-          </div>
-        ))}
+        {areas.map((area) => {
+          const destino = PAGINAS[area];
+          return destino ? (
+            <Link key={area} href={destino} className="rounded-xl bg-white p-4 shadow hover:bg-slate-100">
+              <p className="font-semibold">{AREAS[area].nome}</p>
+            </Link>
+          ) : (
+            <div key={area} className="rounded-xl bg-white p-4 shadow">
+              <p className="font-semibold">{AREAS[area].nome}</p>
+              <p className="text-xs text-slate-500">Em breve</p>
+            </div>
+          );
+        })}
       </section>
     </main>
   );

@@ -1,12 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-
-// Usuários criados pelo seed (pnpm db:exemplo).
-async function entrarComo(page: Page, email: string, senha = 'senha123') {
-  await page.goto('/login');
-  await page.getByLabel('E-mail').fill(email);
-  await page.getByLabel('Senha').fill(senha);
-  await page.getByRole('button', { name: 'Entrar' }).click();
-}
+import { expect, test } from '@playwright/test';
+import { preencherLogin as entrarComo } from './ajuda';
 
 test('dono entra e vê todas as áreas', async ({ page }) => {
   await entrarComo(page, 'dono@cantina.exemplo');

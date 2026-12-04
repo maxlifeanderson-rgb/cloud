@@ -13,7 +13,8 @@ describe('podeAcessar', () => {
     expect(podeAcessar('garcom', 'usuarios')).toBe(false);
   });
 
-  it('gerente não altera dados do restaurante', () => {
-    expect(podeAcessar('gerente', 'restaurante')).toBe(false);
+  it('caixa e cozinha não veem dados do restaurante nem usuários', () => {
+    expect(podeAcessar('caixa', 'restaurante')).toBe(false);
+    expect(podeAcessar('cozinha', 'usuarios')).toBe(false);
   });
 });
