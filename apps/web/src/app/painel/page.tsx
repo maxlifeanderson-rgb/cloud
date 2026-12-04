@@ -8,6 +8,7 @@ import { apagarSessao, buscarUsuarioAtual, ErroApi, sair } from '@/lib/api';
 
 // Áreas que já têm tela. As outras aparecem como "Em breve".
 const PAGINAS: Partial<Record<Area, string>> = {
+  comandas: '/comandas',
   cardapio: '/painel/cardapio',
   restaurante: '/painel/restaurante',
   usuarios: '/painel/usuarios',

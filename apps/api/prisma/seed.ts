@@ -149,6 +149,14 @@ async function main() {
         }
       }
     }
+    for (let numero = 1; numero <= 10; numero++) {
+      await prisma.mesa.upsert({
+        where: { restauranteId_numero: { restauranteId: restaurante.id, numero } },
+        update: {},
+        create: { restauranteId: restaurante.id, numero },
+      });
+    }
+
     console.log(`✔ ${r.nomeFantasia}: usuários ${PERFIS.map((p) => `${p}@${r.slug}.exemplo`).join(', ')}`);
   }
   console.log(`Senha de todos: ${SENHA_EXEMPLO}`);

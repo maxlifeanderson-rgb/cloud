@@ -31,6 +31,36 @@ enum SetorPreparo {
   @@map("setor_preparo")
 }
 
+enum StatusComanda {
+  aberta
+  conta_pedida
+  fechada
+  cancelada
+  juntada
+
+  @@map("status_comanda")
+}
+
+enum OrigemComanda {
+  salao
+  balcao
+  ifood
+
+  @@map("origem_comanda")
+}
+
+/// pendente = lançado mas ainda não enviado à cozinha.
+enum StatusItem {
+  pendente
+  novo
+  em_preparo
+  pronto
+  entregue
+  cancelado
+
+  @@map("status_item")
+}
+
 enum AcaoAuditoria {
   criar
   alterar
@@ -58,13 +88,17 @@ model Restaurante {
   criadoEm          DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
   atualizadoEm      DateTime @updatedAt @map("atualizado_em") @db.Timestamptz(3)
 
-  usuarios   Usuario[]
-  sessoes    Sessao[]
-  auditorias Auditoria[]
+  usuarios         Usuario[]
+  sessoes          Sessao[]
+  auditorias       Auditoria[]
   categorias       Categoria[]
   produtos         Produto[]
   gruposAdicionais GrupoAdicional[]
   adicionais       Adicional[]
+  mesas            Mesa[]
+  comandas         Comanda[]
+  itensComanda     ItemComanda[]
+  itensAdicionais  ItemComandaAdicional[]
 
   @@map("restaurante")
 }
@@ -81,10 +115,14 @@ model Usuario {
   criadoEm      DateTime  @default(now()) @map("criado_em") @db.Timestamptz(3)
   atualizadoEm  DateTime  @updatedAt @map("atualizado_em") @db.Timestamptz(3)
 
-  restaurante Restaurante @relation(fields: [restauranteId], references: [id])
-  sessoes     Sessao[]
-  auditorias  Auditoria[]
+  restaurante     Restaurante   @relation(fields: [restauranteId], references: [id])
+  sessoes         Sessao[]
+  auditorias      Auditoria[]
+  comandas        Comanda[]     @relation("garcom")
+  itensLancados   ItemComanda[] @relation("lancadoPor")
+  itensCancelados ItemComanda[] @relation("canceladoPor")
 
+  @@unique([id, restauranteId], map: "usuario_id_restaurante_key")
   @@index([restauranteId])
   @@map("usuario")
 }
@@ -101,7 +139,7 @@ model Sessao {
   criadoEm      DateTime  @default(now()) @map("criado_em") @db.Timestamptz(3)
   atualizadoEm  DateTime  @updatedAt @map("atualizado_em") @db.Timestamptz(3)
 
-  usuario     Usuario     @relation(fields: [usuarioId], references: [id])
+  usuario     Usuario     @relation(fields: [usuarioId, restauranteId], references: [id, restauranteId], map: "sessao_usuario_mesmo_restaurante_fkey")
   restaurante Restaurante @relation(fields: [restauranteId], references: [id])
 
   @@index([restauranteId])
@@ -139,6 +177,7 @@ model Categoria {
   restaurante Restaurante @relation(fields: [restauranteId], references: [id])
   produtos    Produto[]
 
+  @@unique([id, restauranteId], map: "categoria_id_restaurante_key")
   @@index([restauranteId])
   @@map("categoria")
 }
@@ -165,9 +204,11 @@ model Produto {
   atualizadoEm  DateTime     @updatedAt @map("atualizado_em") @db.Timestamptz(3)
 
   restaurante      Restaurante      @relation(fields: [restauranteId], references: [id])
-  categoria        Categoria        @relation(fields: [categoriaId], references: [id])
+  categoria        Categoria        @relation(fields: [categoriaId, restauranteId], references: [id, restauranteId], map: "produto_categoria_mesmo_restaurante_fkey")
   gruposAdicionais GrupoAdicional[]
+  itensComanda     ItemComanda[]
 
+  @@unique([id, restauranteId], map: "produto_id_restaurante_key")
   @@index([restauranteId])
   @@index([categoriaId])
   @@map("produto")
@@ -187,9 +228,10 @@ model GrupoAdicional {
   atualizadoEm  DateTime @updatedAt @map("atualizado_em") @db.Timestamptz(3)
 
   restaurante Restaurante @relation(fields: [restauranteId], references: [id])
-  produto     Produto     @relation(fields: [produtoId], references: [id])
+  produto     Produto     @relation(fields: [produtoId, restauranteId], references: [id, restauranteId], map: "grupo_adicional_produto_mesmo_restaurante_fkey")
   adicionais  Adicional[]
 
+  @@unique([id, restauranteId], map: "grupo_adicional_id_restaurante_key")
   @@index([restauranteId])
   @@index([produtoId])
   @@map("grupo_adicional")
@@ -207,10 +249,113 @@ model Adicional {
   criadoEm      DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
   atualizadoEm  DateTime @updatedAt @map("atualizado_em") @db.Timestamptz(3)
 
-  restaurante Restaurante    @relation(fields: [restauranteId], references: [id])
-  grupo       GrupoAdicional @relation(fields: [grupoId], references: [id])
+  restaurante Restaurante            @relation(fields: [restauranteId], references: [id])
+  grupo       GrupoAdicional         @relation(fields: [grupoId, restauranteId], references: [id, restauranteId], map: "adicional_grupo_mesmo_restaurante_fkey")
+  itens       ItemComandaAdicional[]
 
+  @@unique([id, restauranteId], map: "adicional_id_restaurante_key")
   @@index([restauranteId])
   @@index([grupoId])
   @@map("adicional")
+}
+
+model Mesa {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  restauranteId String   @map("restaurante_id") @db.Uuid
+  numero        Int
+  ativo         Boolean  @default(true)
+  criadoEm      DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm  DateTime @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  restaurante Restaurante @relation(fields: [restauranteId], references: [id])
+  comandas    Comanda[]
+
+  @@unique([restauranteId, numero])
+  @@unique([id, restauranteId], map: "mesa_id_restaurante_key")
+  @@map("mesa")
+}
+
+model Comanda {
+  id            String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  restauranteId String        @map("restaurante_id") @db.Uuid
+  /// Número sequencial por restaurante, mostrado na tela e no papel.
+  numero        Int
+  mesaId        String?       @map("mesa_id") @db.Uuid
+  garcomId      String        @map("garcom_id") @db.Uuid
+  status        StatusComanda @default(aberta)
+  origem        OrigemComanda @default(salao)
+  nomeCliente   String?       @map("nome_cliente")
+  /// Quando foi juntada a outra comanda, aponta para ela.
+  juntadaEmId   String?       @map("juntada_em_id") @db.Uuid
+  abertaEm      DateTime      @default(now()) @map("aberta_em") @db.Timestamptz(3)
+  contaPedidaEm DateTime?     @map("conta_pedida_em") @db.Timestamptz(3)
+  fechadaEm     DateTime?     @map("fechada_em") @db.Timestamptz(3)
+  criadoEm      DateTime      @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm  DateTime      @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  restaurante Restaurante   @relation(fields: [restauranteId], references: [id])
+  mesa        Mesa?         @relation(fields: [mesaId, restauranteId], references: [id, restauranteId], map: "comanda_mesa_mesmo_restaurante_fkey")
+  garcom      Usuario       @relation("garcom", fields: [garcomId, restauranteId], references: [id, restauranteId], map: "comanda_garcom_mesmo_restaurante_fkey")
+  juntadaEm   Comanda?      @relation("juntada", fields: [juntadaEmId, restauranteId], references: [id, restauranteId], map: "comanda_juntada_mesmo_restaurante_fkey")
+  juntadas    Comanda[]     @relation("juntada")
+  itens       ItemComanda[]
+
+  @@unique([restauranteId, numero])
+  @@unique([id, restauranteId], map: "comanda_id_restaurante_key")
+  @@index([restauranteId, status])
+  @@index([mesaId])
+  @@map("comanda")
+}
+
+model ItemComanda {
+  id                 String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  restauranteId      String       @map("restaurante_id") @db.Uuid
+  comandaId          String       @map("comanda_id") @db.Uuid
+  produtoId          String       @map("produto_id") @db.Uuid
+  /// Nome e preço copiados do cardápio na hora do pedido (o cardápio pode mudar depois).
+  nomeProduto        String       @map("nome_produto")
+  precoUnitCentavos  Int          @map("preco_unit_centavos")
+  quantidade         Int
+  observacao         String?
+  setorPreparo       SetorPreparo @map("setor_preparo")
+  status             StatusItem   @default(pendente)
+  lancadoPorId       String       @map("lancado_por_id") @db.Uuid
+  enviadoEm          DateTime?    @map("enviado_em") @db.Timestamptz(3)
+  preparoEm          DateTime?    @map("preparo_em") @db.Timestamptz(3)
+  prontoEm           DateTime?    @map("pronto_em") @db.Timestamptz(3)
+  entregueEm         DateTime?    @map("entregue_em") @db.Timestamptz(3)
+  canceladoEm        DateTime?    @map("cancelado_em") @db.Timestamptz(3)
+  canceladoPorId     String?      @map("cancelado_por_id") @db.Uuid
+  motivoCancelamento String?      @map("motivo_cancelamento")
+  criadoEm           DateTime     @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm       DateTime     @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  restaurante  Restaurante            @relation(fields: [restauranteId], references: [id])
+  comanda      Comanda                @relation(fields: [comandaId, restauranteId], references: [id, restauranteId], map: "item_comanda_comanda_mesmo_restaurante_fkey")
+  produto      Produto                @relation(fields: [produtoId, restauranteId], references: [id, restauranteId], map: "item_comanda_produto_mesmo_restaurante_fkey")
+  lancadoPor   Usuario                @relation("lancadoPor", fields: [lancadoPorId, restauranteId], references: [id, restauranteId], map: "item_comanda_lancado_mesmo_restaurante_fkey")
+  canceladoPor Usuario?               @relation("canceladoPor", fields: [canceladoPorId, restauranteId], references: [id, restauranteId], map: "item_comanda_cancelado_mesmo_restaurante_fkey")
+  adicionais   ItemComandaAdicional[]
+
+  @@unique([id, restauranteId], map: "item_comanda_id_restaurante_key")
+  @@index([restauranteId, status])
+  @@index([comandaId])
+  @@map("item_comanda")
+}
+
+model ItemComandaAdicional {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  restauranteId String   @map("restaurante_id") @db.Uuid
+  itemId        String   @map("item_id") @db.Uuid
+  adicionalId   String   @map("adicional_id") @db.Uuid
+  nome          String
+  precoCentavos Int      @map("preco_centavos")
+  criadoEm      DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+
+  restaurante Restaurante @relation(fields: [restauranteId], references: [id])
+  item        ItemComanda @relation(fields: [itemId, restauranteId], references: [id, restauranteId], onDelete: Cascade, map: "item_adicional_item_mesmo_restaurante_fkey")
+  adicional   Adicional   @relation(fields: [adicionalId, restauranteId], references: [id, restauranteId], map: "item_adicional_adicional_mesmo_restaurante_fkey")
+
+  @@index([itemId])
+  @@map("item_comanda_adicional")
 }
