@@ -18,11 +18,11 @@ export function Campo({
   ...props
 }: { rotulo: string; erro?: string } & InputHTMLAttributes<HTMLInputElement>) {
   return (
-    <label className="flex flex-col gap-1">
+    <label className="flex min-w-0 flex-col gap-1">
       <span className="text-sm font-medium">{rotulo}</span>
       <input
         {...props}
-        className="rounded-lg border border-slate-300 bg-white px-3 py-3 text-base disabled:bg-slate-100"
+        className="w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-3 text-base disabled:bg-slate-100"
       />
       {erro && <span className="text-sm text-red-700">{erro}</span>}
     </label>
@@ -35,9 +35,9 @@ export function Selecao({
   ...props
 }: { rotulo: string; children: ReactNode } & SelectHTMLAttributes<HTMLSelectElement>) {
   return (
-    <label className="flex flex-col gap-1">
+    <label className="flex min-w-0 flex-col gap-1">
       <span className="text-sm font-medium">{rotulo}</span>
-      <select {...props} className="rounded-lg border border-slate-300 bg-white px-3 py-3 text-base">
+      <select {...props} className="w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-3 text-base">
         {children}
       </select>
     </label>

@@ -31,6 +31,9 @@ O teste `apps/api/test/isolamento.e2e-spec.ts` prova isso: o restaurante A tenta
 e gravar dados do restaurante B, e o banco recusa tudo. Esse teste também falha se alguém criar uma
 tabela nova com `restaurante_id` e esquecer de ligar a proteção.
 
+As ligações entre tabelas (ex.: produto → categoria) incluem o `restaurante_id`, então o banco também
+impede que um produto aponte para a categoria de outro restaurante.
+
 ## Como rodar no seu computador
 
 Você precisa ter instalado: [Node.js 22](https://nodejs.org), [pnpm](https://pnpm.io/installation) e [Docker Desktop](https://www.docker.com/products/docker-desktop/).
