@@ -12,6 +12,7 @@ const PAGINAS: Partial<Record<Area, string>> = {
   cozinha: '/cozinha',
   caixa: '/caixa',
   estoque: '/painel/estoque',
+  relatorios: '/painel/relatorios',
   cardapio: '/painel/cardapio',
   restaurante: '/painel/restaurante',
   usuarios: '/painel/usuarios',
