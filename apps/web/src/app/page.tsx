@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { formatarData, respostaSaudeSchema } from '@erp/shared';
 
 export const dynamic = 'force-dynamic';
@@ -27,6 +28,9 @@ export default async function Inicio() {
       >
         {apiOk ? 'API ok: o servidor está respondendo.' : 'API fora do ar: rode "pnpm dev" na raiz do projeto.'}
       </div>
+      <Link href="/login" className="rounded-lg bg-slate-900 py-3 text-center font-semibold text-white">
+        Entrar
+      </Link>
     </main>
   );
 }

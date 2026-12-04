@@ -6,6 +6,7 @@ export interface ContextoRequisicao {
   restauranteId?: string;
   usuarioId?: string;
   perfil?: Perfil;
+  sessaoId?: string;
 }
 
 export const contextoRequisicao = new AsyncLocalStorage<ContextoRequisicao>();

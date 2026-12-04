@@ -1,10 +1,11 @@
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
+import { AuthModule } from './auth/auth.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { SaudeController } from './saude/saude.controller';
 import { ContextoMiddleware } from './tenant/contexto.middleware';
 
 @Module({
-  imports: [PrismaModule],
+  imports: [PrismaModule, AuthModule],
   controllers: [SaudeController],
 })
 export class AppModule implements NestModule {
