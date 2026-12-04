@@ -53,6 +53,28 @@ const RESTAURANTES = [
   },
 ] as const;
 
+const GRUPOS_EXEMPLO: Record<string, { nome: string; minimo: number; maximo: number; adicionais: [string, number][] }> = {
+  'Filé à parmegiana': {
+    nome: 'Acompanhamento',
+    minimo: 1,
+    maximo: 1,
+    adicionais: [
+      ['Arroz e fritas', 0],
+      ['Purê de batata', 0],
+    ],
+  },
+  'Lasanha à bolonhesa': { nome: 'Extras', minimo: 0, maximo: 2, adicionais: [['Queijo extra', 600], ['Bacon', 800]] },
+  'Salmão grelhado': {
+    nome: 'Ponto',
+    minimo: 1,
+    maximo: 1,
+    adicionais: [
+      ['Ao ponto', 0],
+      ['Bem passado', 0],
+    ],
+  },
+};
+
 const PERFIS: Perfil[] = ['dono', 'gerente', 'caixa', 'garcom', 'cozinha'];
 const NOMES: Record<Perfil, string> = {
   dono: 'Dono',
@@ -96,9 +118,34 @@ async function main() {
       for (const [nome, precoCentavos] of produtos) {
         const existe = await prisma.produto.findFirst({ where: { restauranteId: restaurante.id, nome } });
         if (!existe) {
-          await prisma.produto.create({
-            data: { restauranteId: restaurante.id, categoriaId: categoria.id, nome, precoCentavos },
+          const ehBebida = nomeCategoria === 'Bebidas';
+          const produto = await prisma.produto.create({
+            data: {
+              restauranteId: restaurante.id,
+              categoriaId: categoria.id,
+              nome,
+              precoCentavos,
+              setorPreparo: ehBebida ? 'bar' : 'cozinha',
+              // Códigos fiscais apenas ilustrativos: confirme com o contador.
+              ncm: ehBebida ? '22021000' : '21069090',
+              cfop: '5102',
+            },
           });
+          const grupo = GRUPOS_EXEMPLO[nome];
+          if (grupo) {
+            const criado = await prisma.grupoAdicional.create({
+              data: { restauranteId: restaurante.id, produtoId: produto.id, nome: grupo.nome, minimo: grupo.minimo, maximo: grupo.maximo },
+            });
+            await prisma.adicional.createMany({
+              data: grupo.adicionais.map(([nomeAdicional, preco], ordem) => ({
+                restauranteId: restaurante.id,
+                grupoId: criado.id,
+                nome: nomeAdicional,
+                precoCentavos: preco,
+                ordem,
+              })),
+            });
+          }
         }
       }
     }

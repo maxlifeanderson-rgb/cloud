@@ -23,6 +23,14 @@ enum Perfil {
   @@map("perfil")
 }
 
+enum SetorPreparo {
+  cozinha
+  bar
+  nenhum
+
+  @@map("setor_preparo")
+}
+
 enum AcaoAuditoria {
   criar
   alterar
@@ -53,8 +61,10 @@ model Restaurante {
   usuarios   Usuario[]
   sessoes    Sessao[]
   auditorias Auditoria[]
-  categorias Categoria[]
-  produtos   Produto[]
+  categorias       Categoria[]
+  produtos         Produto[]
+  gruposAdicionais GrupoAdicional[]
+  adicionais       Adicional[]
 
   @@map("restaurante")
 }
@@ -134,21 +144,73 @@ model Categoria {
 }
 
 model Produto {
-  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  restauranteId String   @map("restaurante_id") @db.Uuid
-  categoriaId   String   @map("categoria_id") @db.Uuid
+  id            String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  restauranteId String       @map("restaurante_id") @db.Uuid
+  categoriaId   String       @map("categoria_id") @db.Uuid
   nome          String
   descricao     String?
-  precoCentavos Int      @map("preco_centavos")
-  disponivel    Boolean  @default(true)
+  precoCentavos Int          @map("preco_centavos")
+  /// Falso = esgotado (continua no cardápio, mas não pode ser pedido).
+  disponivel    Boolean      @default(true)
+  /// Falso = removido do cardápio (guardado para histórico).
+  ativo         Boolean      @default(true)
+  ordem         Int          @default(0)
+  setorPreparo  SetorPreparo @default(cozinha) @map("setor_preparo")
+  unidade       String       @default("UN")
+  /// Campos fiscais para a NFC-e (fase futura).
+  ncm           String?      @db.Char(8)
+  cfop          String?      @db.Char(4)
+  cest          String?      @db.Char(7)
+  criadoEm      DateTime     @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm  DateTime     @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  restaurante      Restaurante      @relation(fields: [restauranteId], references: [id])
+  categoria        Categoria        @relation(fields: [categoriaId], references: [id])
+  gruposAdicionais GrupoAdicional[]
+
+  @@index([restauranteId])
+  @@index([categoriaId])
+  @@map("produto")
+}
+
+/// Grupo de adicionais de um produto, ex.: "Ponto da carne" (mín 1, máx 1) ou "Extras" (mín 0, máx 3).
+model GrupoAdicional {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  restauranteId String   @map("restaurante_id") @db.Uuid
+  produtoId     String   @map("produto_id") @db.Uuid
+  nome          String
+  minimo        Int      @default(0)
+  maximo        Int      @default(1)
+  ordem         Int      @default(0)
   ativo         Boolean  @default(true)
   criadoEm      DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
   atualizadoEm  DateTime @updatedAt @map("atualizado_em") @db.Timestamptz(3)
 
   restaurante Restaurante @relation(fields: [restauranteId], references: [id])
-  categoria   Categoria   @relation(fields: [categoriaId], references: [id])
+  produto     Produto     @relation(fields: [produtoId], references: [id])
+  adicionais  Adicional[]
 
   @@index([restauranteId])
-  @@index([categoriaId])
-  @@map("produto")
+  @@index([produtoId])
+  @@map("grupo_adicional")
+}
+
+model Adicional {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  restauranteId String   @map("restaurante_id") @db.Uuid
+  grupoId       String   @map("grupo_id") @db.Uuid
+  nome          String
+  precoCentavos Int      @default(0) @map("preco_centavos")
+  disponivel    Boolean  @default(true)
+  ativo         Boolean  @default(true)
+  ordem         Int      @default(0)
+  criadoEm      DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm  DateTime @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  restaurante Restaurante    @relation(fields: [restauranteId], references: [id])
+  grupo       GrupoAdicional @relation(fields: [grupoId], references: [id])
+
+  @@index([restauranteId])
+  @@index([grupoId])
+  @@map("adicional")
 }
