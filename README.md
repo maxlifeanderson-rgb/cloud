@@ -96,3 +96,7 @@ para todos, para nada ficar aberto por engano. A tabela de áreas por perfil est
 | `pnpm build` | Gera a versão de produção |
 
 Os mesmos testes rodam no GitHub a cada envio de código (aba **Actions** do repositório).
+
+## Prévia online
+
+Instruções para publicar no Railway em [`docs/publicar-railway.md`](docs/publicar-railway.md).
