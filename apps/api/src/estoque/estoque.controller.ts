@@ -7,13 +7,13 @@ import {
   type InsumoEntrada,
 } from '@erp/shared';
 import { z } from 'zod';
-import { Perfis } from '../auth/decorators';
+import { Areas } from '../auth/decorators';
 import { ZodPipe } from '../comum/zod.pipe';
 import { EstoqueService } from './estoque.service';
 
 const Uuid = new ParseUUIDPipe();
 
-@Perfis('dono', 'gerente')
+@Areas('estoque')
 @Controller('estoque')
 export class EstoqueController {
   constructor(private readonly estoque: EstoqueService) {}

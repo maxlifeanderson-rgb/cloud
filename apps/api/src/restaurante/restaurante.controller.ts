@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Put } from '@nestjs/common';
 import { restauranteEdicaoSchema, type RestauranteEdicao } from '@erp/shared';
-import { Perfis } from '../auth/decorators';
+import { Perfis, Areas } from '../auth/decorators';
 import { ZodPipe } from '../comum/zod.pipe';
 import { RestauranteService } from './restaurante.service';
 
@@ -8,7 +8,7 @@ import { RestauranteService } from './restaurante.service';
 export class RestauranteController {
   constructor(private readonly restaurantes: RestauranteService) {}
 
-  @Perfis('dono', 'gerente')
+  @Areas('restaurante')
   @Get()
   ver() {
     return this.restaurantes.ver();

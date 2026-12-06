@@ -58,3 +58,35 @@ test('caixa não abre a tela de usuários', async ({ page }) => {
   await page.goto('/painel/usuarios');
   await expect(page).toHaveURL(/\/painel$/);
 });
+
+test('dono libera o estoque para a cozinha nos perfis de acesso', async ({ page }, info) => {
+  const restaurante = info.project.name === 'celular' ? 'cantina' : 'bistro';
+  await entrarComo(page, `dono@${restaurante}.exemplo`);
+  await abrirArea(page, 'Usuários');
+  await page.getByRole('tab', { name: 'Perfis de acesso' }).click();
+
+  const chave = page.getByRole('switch', { name: 'Cozinha: Estoque' });
+  await expect(chave).toHaveAttribute('aria-checked', 'false');
+  await chave.click();
+  await page.getByRole('button', { name: 'Salvar perfis' }).click();
+  await expect(page.getByText('Perfis salvos')).toBeVisible();
+
+  await page.reload();
+  await page.getByRole('tab', { name: 'Perfis de acesso' }).click();
+  await expect(chave).toHaveAttribute('aria-checked', 'true');
+
+  // Volta ao padrão para não afetar os outros testes.
+  await page.getByRole('button', { name: 'Restaurar padrão' }).click();
+  await page.getByRole('button', { name: 'Salvar perfis' }).click();
+  await expect(page.getByText('Perfis salvos')).toBeVisible();
+  await expect(chave).toHaveAttribute('aria-checked', 'false');
+});
+
+test('gerente vê os perfis de acesso mas não altera', async ({ page }) => {
+  await entrarComo(page, 'gerente@cantina.exemplo');
+  await abrirArea(page, 'Usuários');
+  await page.getByRole('tab', { name: 'Perfis de acesso' }).click();
+  await expect(page.getByText('Só o dono altera os perfis.')).toBeVisible();
+  await expect(page.getByRole('switch', { name: 'Garçom: Comandas' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Salvar perfis' })).toHaveCount(0);
+});

@@ -6,7 +6,7 @@ import {
   type CategoriaEntrada,
   type ProdutoEntradaValidada,
 } from '@erp/shared';
-import { Perfis, TodosOsPerfis } from '../auth/decorators';
+import { Areas } from '../auth/decorators';
 import { ZodPipe } from '../comum/zod.pipe';
 import { CardapioService } from './cardapio.service';
 
@@ -15,19 +15,19 @@ export class CardapioController {
   constructor(private readonly cardapio: CardapioService) {}
 
   /** Todos leem o cardápio (garçom e caixa precisam dele para lançar pedidos). */
-  @TodosOsPerfis()
+  @Areas('comandas', 'caixa', 'cozinha', 'cardapio')
   @Get()
   listar() {
     return this.cardapio.listar();
   }
 
-  @Perfis('dono', 'gerente')
+  @Areas('cardapio')
   @Post('categorias')
   criarCategoria(@Body(new ZodPipe(categoriaEntradaSchema)) dados: CategoriaEntrada) {
     return this.cardapio.criarCategoria(dados);
   }
 
-  @Perfis('dono', 'gerente')
+  @Areas('cardapio')
   @Patch('categorias/:id')
   editarCategoria(
     @Param('id', ParseUUIDPipe) id: string,
@@ -36,20 +36,20 @@ export class CardapioController {
     return this.cardapio.editarCategoria(id, dados);
   }
 
-  @Perfis('dono', 'gerente')
+  @Areas('cardapio')
   @Delete('categorias/:id')
   @HttpCode(204)
   async removerCategoria(@Param('id', ParseUUIDPipe) id: string) {
     await this.cardapio.removerCategoria(id);
   }
 
-  @Perfis('dono', 'gerente')
+  @Areas('cardapio')
   @Post('produtos')
   criarProduto(@Body(new ZodPipe(produtoEntradaSchema)) dados: ProdutoEntradaValidada) {
     return this.cardapio.criarProduto(dados);
   }
 
-  @Perfis('dono', 'gerente')
+  @Areas('cardapio')
   @Put('produtos/:id')
   editarProduto(
     @Param('id', ParseUUIDPipe) id: string,
@@ -59,7 +59,7 @@ export class CardapioController {
   }
 
   /** Marcar esgotado/disponível: também caixa e cozinha, que percebem primeiro que acabou. */
-  @Perfis('dono', 'gerente', 'caixa', 'cozinha')
+  @Areas('cardapio', 'caixa', 'cozinha')
   @Patch('produtos/:id/disponibilidade')
   alterarDisponibilidade(
     @Param('id', ParseUUIDPipe) id: string,
@@ -68,7 +68,7 @@ export class CardapioController {
     return this.cardapio.alterarDisponibilidade(id, dados.disponivel);
   }
 
-  @Perfis('dono', 'gerente')
+  @Areas('cardapio')
   @Delete('produtos/:id')
   @HttpCode(204)
   async removerProduto(@Param('id', ParseUUIDPipe) id: string) {

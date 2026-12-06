@@ -66,7 +66,7 @@ export class CozinhaService {
   async mudarStatus({ itemIds, status }: MudarStatusItens) {
     const ctx = contextoAtual()!;
     // Garçom e caixa só marcam "entregue"; preparo e pronto são da cozinha.
-    if (status !== 'entregue' && !['dono', 'gerente', 'cozinha'].includes(ctx.perfil!)) {
+    if (status !== 'entregue' && !ctx.areas?.includes('cozinha')) {
       throw new ForbiddenException('Só a cozinha muda o preparo');
     }
     const resultado = await this.tenant.executar(async (tx) => {

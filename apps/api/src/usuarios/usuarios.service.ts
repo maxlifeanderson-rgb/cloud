@@ -42,6 +42,10 @@ export class UsuariosService {
     if (ctx.perfil !== 'dono' && dados.perfil === 'dono') {
       throw new ForbiddenException('Só o dono pode cadastrar outro dono');
     }
+    // Quem recebeu a área de usuários sem ser gestor não cria gerente.
+    if (!['dono', 'gerente'].includes(ctx.perfil!) && dados.perfil === 'gerente') {
+      throw new ForbiddenException('Só o dono ou o gerente cadastram um gerente');
+    }
     const senhaHash = await hash(dados.senha, 10);
     try {
       return await this.tenant.executar(async (tx) => {

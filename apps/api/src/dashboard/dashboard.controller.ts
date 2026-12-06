@@ -1,8 +1,8 @@
 import { Controller, Get } from '@nestjs/common';
-import { Perfis } from '../auth/decorators';
+import { Areas } from '../auth/decorators';
 import { DashboardService } from './dashboard.service';
 
-@Perfis('dono', 'gerente')
+@Areas('relatorios')
 @Controller('dashboard')
 export class DashboardController {
   constructor(private readonly dashboard: DashboardService) {}

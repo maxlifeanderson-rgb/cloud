@@ -1,5 +1,5 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
-import type { LoginEntrada, RespostaLogin, UsuarioLogado } from '@erp/shared';
+import { areasDoPerfil, type LoginEntrada, type RespostaLogin, type UsuarioLogado } from '@erp/shared';
 import { compare, hashSync } from 'bcryptjs';
 import { PrismaService } from '../prisma/prisma.service';
 import { contextoAtual } from '../tenant/contexto';
@@ -30,7 +30,7 @@ export class AuthService {
 
     const token = gerarToken();
     const expiraEm = new Date(Date.now() + DURACAO_SESSAO_MS);
-    await this.tenant.executar(async (tx) => {
+    const areas = await this.tenant.executar(async (tx) => {
       await tx.sessao.create({
         data: {
           usuarioId: usuario.id,
@@ -42,6 +42,11 @@ export class AuthService {
         },
       });
       await tx.usuario.update({ where: { id: usuario.id }, data: { ultimoLoginEm: new Date() } });
+      if (usuario.perfil === 'dono') return areasDoPerfil('dono');
+      const salvo = await tx.perfilAcesso.findUnique({
+        where: { restauranteId_perfil: { restauranteId: usuario.restauranteId, perfil: usuario.perfil } },
+      });
+      return areasDoPerfil(usuario.perfil, salvo?.areas);
     }, usuario.restauranteId);
 
     return {
@@ -52,6 +57,7 @@ export class AuthService {
         nome: usuario.nome,
         email: usuario.email,
         perfil: usuario.perfil,
+        areas,
         restaurante: { id: usuario.restaurante.id, nome: usuario.restaurante.nomeFantasia ?? usuario.restaurante.nome },
       },
     };
@@ -68,6 +74,7 @@ export class AuthService {
         nome: usuario.nome,
         email: usuario.email,
         perfil: usuario.perfil,
+        areas: contextoAtual()!.areas ?? areasDoPerfil(usuario.perfil),
         restaurante: { id: usuario.restaurante.id, nome: usuario.restaurante.nomeFantasia ?? usuario.restaurante.nome },
       };
     });

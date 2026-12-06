@@ -1,6 +1,6 @@
 'use client';
 
-import { AREAS, NOMES_PERFIS, podeAcessar, type Area, type UsuarioLogado } from '@erp/shared';
+import { AREAS, NOMES_PERFIS, type Area, type UsuarioLogado } from '@erp/shared';
 import {
   ChartColumn,
   ChefHat,
@@ -48,7 +48,7 @@ function Navegacao({ usuario, aoNavegar }: { usuario: UsuarioLogado; aoNavegar?:
   const caminho = usePathname();
   const itens = [
     { nome: 'Início', href: '/painel', icone: LayoutDashboard },
-    ...PAGINAS.filter((p) => podeAcessar(usuario.perfil, p.area)).map((p) => ({ nome: AREAS[p.area].nome, href: p.href, icone: p.icone })),
+    ...PAGINAS.filter((p) => usuario.areas.includes(p.area)).map((p) => ({ nome: AREAS[p.area].nome, href: p.href, icone: p.icone })),
   ];
   return (
     <nav aria-label="Menu principal" className="flex flex-col gap-1">
