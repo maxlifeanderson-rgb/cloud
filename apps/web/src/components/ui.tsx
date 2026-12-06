@@ -109,3 +109,30 @@ export function Janela({ titulo, fechar, children, largura = 'max-w-md' }: { tit
     </div>
   );
 }
+
+/** Chave liga/desliga. */
+export function Chave({
+  ligada,
+  aoMudar,
+  rotulo,
+  desativada = false,
+}: {
+  ligada: boolean;
+  aoMudar: () => void;
+  rotulo: string;
+  desativada?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={ligada}
+      aria-label={rotulo}
+      disabled={desativada}
+      onClick={aoMudar}
+      className={`relative h-6 w-11 shrink-0 rounded-full transition disabled:cursor-not-allowed disabled:opacity-60 ${ligada ? 'bg-emerald-500' : 'bg-slate-300'}`}
+    >
+      <span className={`absolute top-0.5 size-5 rounded-full bg-white shadow transition-all ${ligada ? 'left-[22px]' : 'left-0.5'}`} />
+    </button>
+  );
+}

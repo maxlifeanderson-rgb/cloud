@@ -4,18 +4,17 @@ import {
   fecharCaixaSchema,
   fecharComandaSchema,
   movimentoCaixaSchema,
-  PERFIS_CAIXA,
   type FecharCaixa,
   type MovimentoCaixaEntrada,
 } from '@erp/shared';
 import { z } from 'zod';
-import { Perfis } from '../auth/decorators';
+import { Areas } from '../auth/decorators';
 import { ZodPipe } from '../comum/zod.pipe';
 import { CaixaService } from './caixa.service';
 
 const Uuid = new ParseUUIDPipe();
 
-@Perfis(...PERFIS_CAIXA)
+@Areas('caixa')
 @Controller('caixa')
 export class CaixaController {
   constructor(private readonly caixa: CaixaService) {}

@@ -1,10 +1,10 @@
 import { Controller, Get, Query } from '@nestjs/common';
 import { periodoSchema, type Periodo } from '@erp/shared';
-import { Perfis } from '../auth/decorators';
+import { Areas } from '../auth/decorators';
 import { ZodPipe } from '../comum/zod.pipe';
 import { RelatoriosService } from './relatorios.service';
 
-@Perfis('dono', 'gerente')
+@Areas('relatorios')
 @Controller('relatorios')
 export class RelatoriosController {
   constructor(private readonly relatorios: RelatoriosService) {}

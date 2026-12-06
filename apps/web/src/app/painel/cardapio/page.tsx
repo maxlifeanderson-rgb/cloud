@@ -4,26 +4,11 @@ import { fiscalPendente, formatarReais, NOMES_SETORES, type CategoriaCardapio, t
 import { ChefHat, CircleAlert, Layers, Pencil, Plus, Search, Trash2, UtensilsCrossed, Wine } from 'lucide-react';
 import Link from 'next/link';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Aviso, Janela } from '@/components/ui';
+import { Aviso, Chave, Janela } from '@/components/ui';
 import { chamarApi, ErroApi } from '@/lib/api';
 import { useUsuarioLogado } from '@/lib/usar-sessao';
 
 const TODAS = 'todas';
-
-/** Chave liga/desliga para "disponível". */
-function Chave({ ligada, aoMudar, rotulo }: { ligada: boolean; aoMudar: () => void; rotulo: string }) {
-  return (
-    <button
-      role="switch"
-      aria-checked={ligada}
-      aria-label={rotulo}
-      onClick={aoMudar}
-      className={`relative h-6 w-11 shrink-0 rounded-full transition ${ligada ? 'bg-emerald-500' : 'bg-slate-300'}`}
-    >
-      <span className={`absolute top-0.5 size-5 rounded-full bg-white shadow transition-all ${ligada ? 'left-[22px]' : 'left-0.5'}`} />
-    </button>
-  );
-}
 
 function CartaoProduto({ produto, alternar }: { produto: ProdutoCardapio; alternar: () => void }) {
   const IconeSetor = produto.setorPreparo === 'bar' ? Wine : produto.setorPreparo === 'cozinha' ? ChefHat : UtensilsCrossed;

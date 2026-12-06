@@ -89,6 +89,7 @@ model Restaurante {
   atualizadoEm      DateTime @updatedAt @map("atualizado_em") @db.Timestamptz(3)
 
   usuarios          Usuario[]
+  perfisAcesso      PerfilAcesso[]
   sessoes           Sessao[]
   auditorias        Auditoria[]
   categorias        Categoria[]
@@ -566,4 +567,19 @@ model MovimentoEstoque {
   @@index([insumoId, criadoEm])
   @@index([restauranteId, criadoEm])
   @@map("movimento_estoque")
+}
+
+/// Áreas que cada perfil pode abrir, escolhidas pelo dono. Sem linha para o perfil, vale o padrão do sistema.
+model PerfilAcesso {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  restauranteId String   @map("restaurante_id") @db.Uuid
+  perfil        Perfil
+  areas         String[]
+  criadoEm      DateTime @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm  DateTime @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+
+  restaurante Restaurante @relation(fields: [restauranteId], references: [id])
+
+  @@unique([restauranteId, perfil])
+  @@map("perfil_acesso")
 }

@@ -1,7 +1,6 @@
 'use client';
 
 import type { Area, UsuarioLogado } from '@erp/shared';
-import { podeAcessar } from '@erp/shared';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { apagarSessao, buscarUsuarioAtual, ErroApi } from './api';
@@ -15,7 +14,7 @@ export function useUsuarioLogado(area?: Area) {
   useEffect(() => {
     buscarUsuarioAtual()
       .then((u) => {
-        if (area && !podeAcessar(u.perfil, area)) {
+        if (area && !u.areas.includes(area)) {
           router.replace('/painel');
           return;
         }

@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import type { Perfil } from '@erp/shared';
+import type { Area, Perfil } from '@erp/shared';
 
 /** Dados de quem está fazendo a requisição atual. Preenchido pelo login (parte 3). */
 export interface ContextoRequisicao {
@@ -7,6 +7,8 @@ export interface ContextoRequisicao {
   usuarioId?: string;
   perfil?: Perfil;
   sessaoId?: string;
+  /** Áreas que o usuário pode abrir (perfis de acesso do restaurante). */
+  areas?: Area[];
 }
 
 export const contextoRequisicao = new AsyncLocalStorage<ContextoRequisicao>();

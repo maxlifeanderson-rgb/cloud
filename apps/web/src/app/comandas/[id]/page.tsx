@@ -4,7 +4,6 @@ import {
   formatarReais,
   NOMES_STATUS_COMANDA,
   NOMES_STATUS_ITEM,
-  PERFIS_CAIXA,
   PERFIS_SUPERVISAO,
   type ComandaDetalhe,
   type ComandaResumo,
@@ -92,7 +91,7 @@ export default function PaginaComanda() {
   const aberta = comanda.status === 'aberta';
   const emUso = aberta || comanda.status === 'conta_pedida';
   const supervisor = usuario ? PERFIS_SUPERVISAO.includes(usuario.perfil) : false;
-  const operaCaixa = usuario ? PERFIS_CAIXA.includes(usuario.perfil) : false;
+  const operaCaixa = usuario ? usuario.areas.includes('caixa') : false;
 
   const ativos = comanda.itens.filter((i) => i.status !== 'cancelado');
   const quantidadeItens = ativos.reduce((t, i) => t + i.quantidade, 0);

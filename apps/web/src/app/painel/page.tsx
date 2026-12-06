@@ -1,6 +1,6 @@
 'use client';
 
-import { AREAS, NOMES_PERFIS, podeAcessar, type UsuarioLogado } from '@erp/shared';
+import { AREAS, NOMES_PERFIS, type UsuarioLogado } from '@erp/shared';
 import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { PAGINAS } from '@/components/casca';
@@ -20,7 +20,7 @@ const DESCRICOES: Record<string, string> = {
 
 /** Atalhos para as áreas. No computador, o menu lateral já faz isso para o dono e o gerente. */
 function Areas({ usuario, soCelular }: { usuario: UsuarioLogado; soCelular: boolean }) {
-  const paginas = PAGINAS.filter((p) => podeAcessar(usuario.perfil, p.area));
+  const paginas = PAGINAS.filter((p) => usuario.areas.includes(p.area));
   return (
     <section aria-label="Áreas disponíveis" className={`grid gap-3 sm:grid-cols-2 xl:grid-cols-3 ${soCelular ? 'lg:hidden' : ''}`}>
       {paginas.map(({ area, href, icone: Icone }) => (
@@ -50,7 +50,7 @@ export default function Painel() {
   if (erro) return <p className="p-6 text-red-800">{erro}</p>;
   if (!usuario) return <p className="p-6 text-slate-500">Carregando…</p>;
 
-  const gestor = podeAcessar(usuario.perfil, 'relatorios');
+  const gestor = usuario.areas.includes('relatorios');
   if (gestor) {
     return (
       <>
