@@ -6,8 +6,9 @@ test('dono cria categoria e produto com adicionais, depois marca esgotado', asyn
   await entrarComo(page, 'dono@cantina.exemplo');
   await abrirArea(page, 'Cardápio');
 
-  await page.getByLabel('Nome da nova categoria').fill(categoria);
-  await page.getByRole('button', { name: 'Criar categoria' }).click();
+  await page.getByRole('button', { name: 'Nova categoria' }).click();
+  await page.getByLabel('Nome da categoria').fill(categoria);
+  await page.keyboard.press('Enter');
   const secao = page.getByRole('region', { name: categoria });
   await expect(secao.getByText('Sem produtos.')).toBeVisible();
 
@@ -16,20 +17,23 @@ test('dono cria categoria e produto com adicionais, depois marca esgotado', asyn
   await page.getByLabel('Preço (R$)').first().fill('24,90');
   await page.getByLabel('NCM (8 dígitos)').fill('2004.10.00');
   await page.getByLabel('CFOP (4 dígitos)').fill('5102');
-  await page.getByRole('button', { name: '+ Grupo de adicionais' }).click();
+  await page.getByRole('button', { name: 'Grupo de adicionais' }).click();
   await page.getByLabel('Nome do grupo').fill('Molho');
   await page.getByLabel('Adicional', { exact: true }).fill('Cheddar');
   await page.getByLabel('Preço (R$)').nth(1).fill('4,00');
   await page.getByRole('button', { name: 'Salvar produto' }).click();
 
   await expect(page).toHaveURL(/\/painel\/cardapio$/);
-  const produto = secao.getByRole('listitem').filter({ hasText: 'Batata frita' });
+  const produto = page.getByRole('region', { name: categoria }).getByRole('listitem', { name: 'Batata frita' });
   await expect(produto).toContainText('R$ 24,90');
-  await expect(produto).toContainText('1 grupo(s) de adicionais');
+  await expect(produto).toContainText('1 grupo de adicionais');
   await expect(produto.getByText('Fiscal pendente')).toHaveCount(0);
 
-  await produto.getByRole('button', { name: 'Marcar esgotado' }).click();
+  const disponivel = produto.getByRole('switch', { name: 'Disponível: Batata frita' });
+  await expect(disponivel).toBeChecked();
+  await disponivel.click();
   await expect(produto.getByText('Esgotado')).toBeVisible();
+  await expect(disponivel).not.toBeChecked();
 });
 
 test('preço inválido mostra aviso', async ({ page }) => {
