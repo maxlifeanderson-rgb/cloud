@@ -20,7 +20,7 @@ export default function EditarProduto() {
   const produto = categorias?.flatMap((c) => c.produtos).find((p) => p.id === id);
 
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-6">
+    <main className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-6 lg:px-8">
       <Cabecalho titulo="Editar produto" voltarPara="/painel/cardapio" />
       {!categorias && <p className="text-slate-500">Carregando…</p>}
       {categorias && !produto && <Aviso tipo="erro">Produto não encontrado.</Aviso>}
