@@ -42,7 +42,7 @@ export function FormularioUsuario({ logado, existente }: { logado: UsuarioLogado
   }
 
   return (
-    <form onSubmit={salvar} className="flex flex-col gap-4 rounded-xl bg-white p-5 shadow" noValidate>
+    <form onSubmit={salvar} className="flex flex-col gap-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-900/5" noValidate>
       <Campo rotulo="Nome" value={nome} onChange={(e) => setNome(e.target.value)} />
       <Campo
         rotulo="E-mail"

@@ -15,3 +15,8 @@ export async function entrarComo(page: Page, email: string, senha = 'senha123') 
   await preencherLogin(page, email, senha);
   await page.waitForURL(/\/painel$/);
 }
+
+/** Abre uma área pelo menu lateral (computador) ou pelos atalhos do painel (celular). */
+export async function abrirArea(page: Page, nome: string) {
+  await page.getByRole('link', { name: nome, exact: true }).first().click();
+}

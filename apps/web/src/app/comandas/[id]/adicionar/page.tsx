@@ -44,7 +44,7 @@ export default function AdicionarItem() {
         placeholder="Buscar produto"
         value={busca}
         onChange={(e) => setBusca(e.target.value)}
-        className="rounded-lg border border-slate-300 bg-white px-3 py-3"
+        className="rounded-xl border border-slate-300 bg-white px-3 py-3 shadow-sm"
       />
       {!termo && (
         <nav className="flex gap-2 overflow-x-auto pb-1">
@@ -52,7 +52,7 @@ export default function AdicionarItem() {
             <button
               key={c.id}
               onClick={() => setCategoriaAtual(c.id)}
-              className={`shrink-0 rounded-full px-4 py-2 text-sm ${c.id === categoriaAtual ? 'bg-slate-900 text-white' : 'bg-white shadow'}`}
+              className={`shrink-0 rounded-full px-4 py-2 text-sm ${c.id === categoriaAtual ? 'bg-marca-600 text-white' : 'bg-white shadow-sm ring-1 ring-slate-900/5'}`}
             >
               {c.nome}
             </button>
@@ -65,7 +65,7 @@ export default function AdicionarItem() {
             <button
               disabled={!p.disponivel}
               onClick={() => setProduto(p)}
-              className="flex w-full items-center justify-between rounded-xl bg-white p-4 text-left shadow disabled:opacity-50"
+              className="flex w-full items-center justify-between rounded-2xl bg-white p-4 text-left shadow-sm ring-1 ring-slate-900/5 disabled:opacity-50"
             >
               <span className="font-semibold">{p.nome}</span>
               <span>{p.disponivel ? formatarReais(p.precoCentavos) : 'Esgotado'}</span>
@@ -196,7 +196,7 @@ function EscolhaProduto({
           </button>
         </div>
         {erro && <Aviso tipo="erro">{erro}</Aviso>}
-        <button onClick={adicionar} disabled={salvando} className="rounded-lg bg-slate-900 py-3 font-semibold text-white disabled:opacity-60">
+        <button onClick={adicionar} disabled={salvando} className="rounded-lg bg-marca-600 py-3 font-semibold text-white disabled:opacity-60">
           Adicionar · {formatarReais(unitario * quantidade)}
         </button>
       </div>

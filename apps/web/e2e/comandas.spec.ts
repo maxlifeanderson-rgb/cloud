@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { entrarComo } from './ajuda';
+import { abrirArea, entrarComo } from './ajuda';
 
 test('garçom lança pedido com adicional obrigatório, envia e pede a conta', async ({ page }, info) => {
   // Cada aparelho usa um restaurante para os testes paralelos não se atrapalharem.
@@ -9,7 +9,7 @@ test('garçom lança pedido com adicional obrigatório, envia e pede a conta', a
   const opcao = restaurante === 'cantina' ? 'Purê de batata' : 'Ao ponto';
 
   await entrarComo(page, `garcom@${restaurante}.exemplo`);
-  await page.getByRole('link', { name: 'Comandas' }).click();
+  await abrirArea(page, 'Comandas');
   await expect(page.getByRole('button', { name: 'Mesa 1', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Nova comanda avulsa' }).click();
   await expect(page.getByRole('heading', { name: /Sem mesa · Comanda \d+/ })).toBeVisible();

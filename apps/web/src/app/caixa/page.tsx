@@ -119,7 +119,7 @@ export default function PaginaCaixa() {
             <ResumoCaixaCartao caixa={fechado} />
           </>
         )}
-        <form onSubmit={abrirCaixa} className="flex flex-col gap-3 rounded-xl bg-white p-4 shadow">
+        <form onSubmit={abrirCaixa} className="flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-900/5">
           <h2 className="text-lg font-bold">Abrir o caixa</h2>
           <p className="text-sm text-slate-600">Conte o dinheiro de troco que está na gaveta.</p>
           <CampoReais rotulo="Troco inicial" valor={valor} aoMudar={setValor} />
@@ -141,11 +141,11 @@ export default function PaginaCaixa() {
       {erro && !painel && <Aviso tipo="erro">{erro}</Aviso>}
 
       <section className="grid grid-cols-2 gap-3">
-        <div className="rounded-xl bg-white p-4 shadow">
+        <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-900/5">
           <p className="text-sm text-slate-500">Dinheiro na gaveta</p>
           <p className="text-2xl font-bold">{formatarReais(caixa.dinheiroEsperadoCentavos)}</p>
         </div>
-        <div className="rounded-xl bg-white p-4 shadow">
+        <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-900/5">
           <p className="text-sm text-slate-500">Vendido ({caixa.vendas})</p>
           <p className="text-2xl font-bold">{formatarReais(caixa.totalVendasCentavos)}</p>
         </div>
@@ -161,13 +161,13 @@ export default function PaginaCaixa() {
         <button onClick={() => abrirPainel('suprimento')} className="rounded-lg border border-slate-300 bg-white py-3 font-medium">
           Suprimento
         </button>
-        <button onClick={() => abrirPainel('fechar')} className="col-span-2 rounded-lg border-2 border-slate-900 bg-white py-3 font-semibold sm:col-span-1">
+        <button onClick={() => abrirPainel('fechar')} className="col-span-2 rounded-lg border-2 border-marca-600 bg-white py-3 font-semibold sm:col-span-1">
           Fechar caixa
         </button>
       </div>
 
       {(painel === 'sangria' || painel === 'suprimento') && (
-        <form onSubmit={movimentar} className="flex flex-col gap-3 rounded-xl bg-white p-4 shadow">
+        <form onSubmit={movimentar} className="flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-900/5">
           <h2 className="text-lg font-bold">{painel === 'sangria' ? 'Sangria (tirar dinheiro)' : 'Suprimento (colocar dinheiro)'}</h2>
           <CampoReais rotulo="Valor" valor={valor} aoMudar={setValor} autoFocus />
           <Campo
@@ -189,7 +189,7 @@ export default function PaginaCaixa() {
       )}
 
       {painel === 'fechar' && (
-        <form onSubmit={fecharCaixa} className="flex flex-col gap-3 rounded-xl bg-white p-4 shadow">
+        <form onSubmit={fecharCaixa} className="flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-900/5">
           <h2 className="text-lg font-bold">Fechar o caixa</h2>
           <p className="text-sm text-slate-600">
             Conte o dinheiro da gaveta. Pelo sistema deveria ter <strong>{formatarReais(caixa.dinheiroEsperadoCentavos)}</strong>.
@@ -223,7 +223,7 @@ export default function PaginaCaixa() {
             <Link
               key={c.id}
               href={pronta ? `/caixa/cobrar/${c.id}` : `/comandas/${c.id}`}
-              className={`flex items-center justify-between gap-3 rounded-xl p-3 shadow ${
+              className={`flex items-center justify-between gap-3 rounded-2xl p-3 shadow-sm ring-1 ring-slate-900/5 ${
                 c.status === 'conta_pedida' ? 'bg-amber-50 ring-2 ring-amber-400' : 'bg-white'
               }`}
             >

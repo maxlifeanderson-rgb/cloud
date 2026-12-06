@@ -5,5 +5,6 @@ import { CaixaService } from './caixa.service';
 @Module({
   controllers: [CaixaController],
   providers: [CaixaService],
+  exports: [CaixaService],
 })
 export class CaixaModule {}

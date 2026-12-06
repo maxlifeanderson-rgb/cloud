@@ -69,7 +69,7 @@ export default function PaginaRestaurante() {
     <main className="mx-auto flex max-w-2xl flex-col gap-6 px-4 py-6">
       <Cabecalho titulo="Dados do restaurante" />
       {!podeEditar && <Aviso tipo="erro">Só o dono pode alterar estes dados.</Aviso>}
-      <form onSubmit={salvar} className="flex flex-col gap-4 rounded-xl bg-white p-5 shadow" noValidate>
+      <form onSubmit={salvar} className="flex flex-col gap-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-900/5" noValidate>
         <fieldset disabled={!podeEditar} className="grid gap-4 sm:grid-cols-2">
           <Campo rotulo="Razão social" value={form.nome} onChange={alterar('nome')} />
           <Campo rotulo="Nome fantasia" value={form.nomeFantasia} onChange={alterar('nomeFantasia')} />

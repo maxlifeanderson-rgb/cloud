@@ -4,17 +4,18 @@ import { preencherLogin as entrarComo } from './ajuda';
 test('dono entra e vê todas as áreas', async ({ page }) => {
   await entrarComo(page, 'dono@cantina.exemplo');
   await expect(page.getByRole('heading', { name: 'Olá, Dono Cantina da Praça' })).toBeVisible();
-  const areas = page.getByRole('region', { name: 'Áreas disponíveis' });
-  await expect(areas.getByText('Dados do restaurante')).toBeVisible();
-  await expect(areas.getByText('Caixa (PDV)')).toBeVisible();
+  const area = (nome: string) => page.getByRole('link', { name: nome, exact: true }).first();
+  await expect(area('Dados do restaurante')).toBeVisible();
+  await expect(area('Caixa (PDV)')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Indicadores de hoje' })).toBeVisible();
 });
 
 test('garçom só vê comandas', async ({ page }) => {
   await entrarComo(page, 'garcom@bistro.exemplo');
-  await expect(page.getByText('Bistrô Aurora', { exact: true })).toBeVisible();
-  const areas = page.getByRole('region', { name: 'Áreas disponíveis' });
-  await expect(areas.getByText('Comandas')).toBeVisible();
-  await expect(areas.getByText('Caixa (PDV)')).toHaveCount(0);
+  await expect(page.getByText('Bistrô Aurora', { exact: true }).filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Comandas', exact: true }).first()).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Caixa (PDV)' })).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'Indicadores de hoje' })).toHaveCount(0);
 });
 
 test('senha errada mostra aviso', async ({ page }) => {

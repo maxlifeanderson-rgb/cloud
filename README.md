@@ -130,6 +130,17 @@ para todos, para nada ficar aberto por engano. A tabela de áreas por perfil est
 - Os dias são cortados no fuso do restaurante (`restaurante.fuso_horario`). Venda às 23:30 conta no dia certo.
 - Só consultas, sem tabelas novas; rodam na transação do restaurante, então o RLS também filtra o SQL.
 
+## Dashboard (tela inicial do dono e do gerente)
+
+- `GET /dashboard`: faturamento, vendas e ticket médio de hoje comparados com o mesmo dia da semana passada até o mesmo horário; vendas por hora; últimos 7 dias; mais vendidos e formas de pagamento de hoje; operação agora (comandas, mesas, contas pedidas, itens na cozinha e atrasados há 15 min ou mais, preparo médio); caixa e insumos abaixo do mínimo.
+- A tela atualiza sozinha a cada minuto. Os dias são cortados no fuso do restaurante.
+- Os dados de exemplo (`pnpm db:exemplo`) criam duas semanas de vendas na Cantina da Praça, só se ela ainda não tiver nenhuma venda.
+
+## Visual
+
+- Cor da marca laranja (`marca-50` a `marca-900` em `apps/web/src/app/globals.css`), fonte Inter e ícones lucide-react.
+- Todas as telas internas usam a moldura `components/casca.tsx`: menu lateral no computador e menu de gaveta no celular.
+
 ## Comandos úteis
 
 | Comando | O que faz |

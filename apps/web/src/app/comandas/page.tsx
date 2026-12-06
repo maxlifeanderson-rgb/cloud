@@ -67,7 +67,7 @@ export default function PaginaMesas() {
           const cor = contaPedida
             ? 'bg-amber-100 border-amber-400'
             : ocupada
-              ? 'bg-sky-100 border-sky-400'
+              ? 'bg-marca-50 border-marca-400'
               : 'bg-white border-slate-200';
           return (
             <button
@@ -88,13 +88,13 @@ export default function PaginaMesas() {
       <section className="flex flex-col gap-2">
         <div className="flex items-center justify-between">
           <h2 className="font-semibold">Comandas sem mesa</h2>
-          <button onClick={() => abrirComanda(null)} className="rounded-lg bg-slate-900 px-3 py-2 text-sm font-semibold text-white">
+          <button onClick={() => abrirComanda(null)} className="rounded-lg bg-marca-600 px-3 py-2 text-sm font-semibold text-white">
             Nova comanda avulsa
           </button>
         </div>
         {semMesa.length === 0 && <p className="text-sm text-slate-500">Nenhuma.</p>}
         {semMesa.map((c) => (
-          <Link key={c.id} href={`/comandas/${c.id}`} className="flex justify-between rounded-xl bg-white p-3 shadow">
+          <Link key={c.id} href={`/comandas/${c.id}`} className="flex justify-between rounded-2xl bg-white p-3 shadow-sm ring-1 ring-slate-900/5">
             <span>
               Comanda {c.numero}
               {c.nomeCliente && ` · ${c.nomeCliente}`}
@@ -114,7 +114,7 @@ export default function PaginaMesas() {
                 <span>{formatarReais(c.totalCentavos)}</span>
               </Link>
             ))}
-            <button onClick={() => abrirComanda(escolhendo.id)} className="rounded-lg bg-slate-900 py-3 font-semibold text-white">
+            <button onClick={() => abrirComanda(escolhendo.id)} className="rounded-lg bg-marca-600 py-3 font-semibold text-white">
               Nova comanda nesta mesa
             </button>
           </div>

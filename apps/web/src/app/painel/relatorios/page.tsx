@@ -34,7 +34,7 @@ const ATALHOS = [
 function Barras({ titulo, linhas }: { titulo: string; linhas: { rotulo: string; valor: number; detalhe: string }[] }) {
   const maior = Math.max(1, ...linhas.map((l) => l.valor));
   return (
-    <section aria-label={titulo} className="flex flex-col gap-2 rounded-xl bg-white p-4 shadow">
+    <section aria-label={titulo} className="flex flex-col gap-2 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-900/5">
       <h2 className="font-semibold">{titulo}</h2>
       {linhas.length === 0 && <p className="text-sm text-slate-500">Nenhuma venda no período.</p>}
       <ul className="flex flex-col gap-2">
@@ -45,7 +45,7 @@ function Barras({ titulo, linhas }: { titulo: string; linhas: { rotulo: string; 
               <span className="shrink-0 font-medium tabular-nums">{l.detalhe}</span>
             </div>
             <div className="h-2 rounded bg-slate-100">
-              <div className="h-2 rounded bg-sky-600" style={{ width: `${Math.max(2, (l.valor / maior) * 100)}%` }} />
+              <div className="h-2 rounded bg-marca-500" style={{ width: `${Math.max(2, (l.valor / maior) * 100)}%` }} />
             </div>
           </li>
         ))}
@@ -56,7 +56,7 @@ function Barras({ titulo, linhas }: { titulo: string; linhas: { rotulo: string; 
 
 function Numero({ rotulo, valor }: { rotulo: string; valor: string }) {
   return (
-    <div className="rounded-xl bg-white p-4 shadow">
+    <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-900/5">
       <p className="text-sm text-slate-500">{rotulo}</p>
       <p className="text-xl font-bold tabular-nums">{valor}</p>
     </div>
@@ -114,7 +114,7 @@ export default function PaginaRelatorios() {
             role="tab"
             aria-selected={aba === a.valor}
             onClick={() => setAba(a.valor)}
-            className={`flex-1 rounded-md py-2 text-sm font-medium ${aba === a.valor ? 'bg-slate-900 text-white' : ''}`}
+            className={`flex-1 rounded-md py-2 text-sm font-medium ${aba === a.valor ? 'bg-marca-600 text-white' : ''}`}
           >
             {a.nome}
           </button>
@@ -122,7 +122,7 @@ export default function PaginaRelatorios() {
       </div>
 
       {aba !== 'estoque' && (
-        <section aria-label="Período" className="flex flex-col gap-2 rounded-xl bg-white p-3 shadow">
+        <section aria-label="Período" className="flex flex-col gap-2 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-slate-900/5">
           <div className="flex gap-2">
             {ATALHOS.map((a) => {
               const ativo = de === a.de() && ate === diaSp(0);
@@ -133,7 +133,7 @@ export default function PaginaRelatorios() {
                     setDe(a.de());
                     setAte(diaSp(0));
                   }}
-                  className={`flex-1 rounded-lg border py-2 text-sm ${ativo ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300'}`}
+                  className={`flex-1 rounded-lg border py-2 text-sm ${ativo ? 'border-marca-600 bg-marca-600 text-white' : 'border-slate-300'}`}
                 >
                   {a.nome}
                 </button>
@@ -205,7 +205,7 @@ export default function PaginaRelatorios() {
         <section aria-label="Fechamentos de caixa" className="flex flex-col gap-2">
           {caixas.length === 0 && <p className="text-sm text-slate-500">Nenhum caixa aberto no período.</p>}
           {caixas.map((c) => (
-            <Link key={c.id} href={`/painel/relatorios/caixa/${c.id}`} className="flex items-center justify-between gap-3 rounded-xl bg-white p-3 shadow">
+            <Link key={c.id} href={`/painel/relatorios/caixa/${c.id}`} className="flex items-center justify-between gap-3 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-slate-900/5">
               <span className="min-w-0">
                 <span className="block font-medium">
                   {formatarDiaIso(diaDe(c.abertoEm))} · {formatarHora(c.abertoEm)}
@@ -235,7 +235,7 @@ export default function PaginaRelatorios() {
         <section aria-label="Estoque baixo" className="flex flex-col gap-2">
           {baixos.length === 0 && <p className="text-sm text-slate-500">Nenhum insumo no mínimo. Tudo certo.</p>}
           {baixos.map((i) => (
-            <Link key={i.id} href={`/painel/estoque/${i.id}`} className="flex items-center justify-between gap-3 rounded-xl bg-white p-3 shadow">
+            <Link key={i.id} href={`/painel/estoque/${i.id}`} className="flex items-center justify-between gap-3 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-slate-900/5">
               <span className="min-w-0">
                 <span className="block font-medium">{i.nome}</span>
                 <span className="text-xs text-slate-500">Mínimo {formatarQuantidade(i.estoqueMinimo, i.unidade)}</span>

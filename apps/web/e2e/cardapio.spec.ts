@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
-import { entrarComo } from './ajuda';
+import { abrirArea, entrarComo } from './ajuda';
 
 test('dono cria categoria e produto com adicionais, depois marca esgotado', async ({ page }, info) => {
   const categoria = `Porções ${info.project.name} ${Date.now()}`;
   await entrarComo(page, 'dono@cantina.exemplo');
-  await page.getByRole('link', { name: 'Cardápio' }).click();
+  await abrirArea(page, 'Cardápio');
 
   await page.getByLabel('Nome da nova categoria').fill(categoria);
   await page.getByRole('button', { name: 'Criar categoria' }).click();

@@ -37,7 +37,7 @@ export class CaixaService {
   }
 
   /** Junta movimentos e vendas de um caixa. */
-  private async resumo(tx: Tx, caixaId: string): Promise<ResumoCaixa> {
+  async resumo(tx: Tx, caixaId: string): Promise<ResumoCaixa> {
     const caixa = await tx.caixa.findFirst({
       where: { id: caixaId },
       include: {

@@ -103,7 +103,7 @@ export default function PaginaCobrar() {
     return (
       <main className="mx-auto flex max-w-xl flex-col gap-5 px-4 py-5">
         <Cabecalho titulo="Venda concluída" voltarPara="/caixa" />
-        <section className="flex flex-col items-center gap-2 rounded-xl bg-white p-6 text-center shadow">
+        <section className="flex flex-col items-center gap-2 rounded-2xl bg-white p-6 text-center shadow-sm ring-1 ring-slate-900/5">
           <p className="text-slate-600">{titulo}</p>
           <p className="text-3xl font-bold">{formatarReais(venda.totalCentavos)}</p>
           {venda.trocoCentavos > 0 && (
@@ -119,7 +119,7 @@ export default function PaginaCobrar() {
             ))}
           </ul>
         </section>
-        <Link href="/caixa" className="rounded-lg bg-slate-900 py-3 text-center font-semibold text-white">
+        <Link href="/caixa" className="rounded-lg bg-marca-600 py-3 text-center font-semibold text-white">
           Voltar ao caixa
         </Link>
       </main>
@@ -131,7 +131,7 @@ export default function PaginaCobrar() {
       <main className="mx-auto flex max-w-xl flex-col gap-5 px-4 py-5">
         <Cabecalho titulo={`Cobrar ${titulo}`} voltarPara="/caixa" />
         <Aviso tipo="erro">O caixa está fechado. Abra o caixa para cobrar.</Aviso>
-        <Link href="/caixa" className="rounded-lg bg-slate-900 py-3 text-center font-semibold text-white">
+        <Link href="/caixa" className="rounded-lg bg-marca-600 py-3 text-center font-semibold text-white">
           Ir para o caixa
         </Link>
       </main>
@@ -146,7 +146,7 @@ export default function PaginaCobrar() {
     <main className="mx-auto flex max-w-xl flex-col gap-4 px-4 py-5 pb-36">
       <Cabecalho titulo={`Cobrar ${titulo}`} voltarPara="/caixa" />
 
-      <section aria-label="Conta" className="flex flex-col gap-2 rounded-xl bg-white p-4 shadow">
+      <section aria-label="Conta" className="flex flex-col gap-2 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-900/5">
         <ul className="flex flex-col gap-1 text-sm">
           {itens.map((i) => (
             <li key={i.id} className="flex justify-between gap-3">
@@ -178,7 +178,7 @@ export default function PaginaCobrar() {
         </div>
       </section>
 
-      <section aria-label="Dividir a conta" className="flex items-center justify-between gap-3 rounded-xl bg-white p-4 shadow">
+      <section aria-label="Dividir a conta" className="flex items-center justify-between gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-900/5">
         <div>
           <p className="font-semibold">Dividir a conta</p>
           <p className="text-sm text-slate-600">
@@ -207,7 +207,7 @@ export default function PaginaCobrar() {
       </section>
 
       {pagamentos.length > 0 && (
-        <section aria-label="Pagamentos" className="flex flex-col gap-2 rounded-xl bg-white p-4 shadow">
+        <section aria-label="Pagamentos" className="flex flex-col gap-2 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-900/5">
           <h2 className="font-semibold">Pagamentos</h2>
           {pagamentos.map((p, i) => (
             <div key={i} className="flex items-center justify-between gap-3">
@@ -233,7 +233,7 @@ export default function PaginaCobrar() {
       )}
 
       {restante > 0 && (
-        <section aria-label="Novo pagamento" className="flex flex-col gap-3 rounded-xl bg-white p-4 shadow">
+        <section aria-label="Novo pagamento" className="flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-900/5">
           <h2 className="font-semibold">
             {pessoas > 1 ? `Pagamento da pessoa ${Math.min(pagamentos.length + 1, pessoas)}` : 'Forma de pagamento'}
           </h2>
@@ -244,7 +244,7 @@ export default function PaginaCobrar() {
                 role="radio"
                 aria-checked={forma === f}
                 onClick={() => setForma(f)}
-                className={`rounded-lg border-2 py-3 font-medium ${forma === f ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-200'}`}
+                className={`rounded-lg border-2 py-3 font-medium ${forma === f ? 'border-marca-600 bg-marca-600 text-white' : 'border-slate-200'}`}
               >
                 {NOMES_FORMAS_PAGAMENTO[f]}
               </button>
@@ -255,7 +255,7 @@ export default function PaginaCobrar() {
             {forma === 'dinheiro' && <CampoReais rotulo="Recebido" valor={recebido} aoMudar={setRecebido} />}
           </div>
           {trocoPrevisto > 0 && <p className="font-semibold text-amber-800">Troco: {formatarReais(trocoPrevisto)}</p>}
-          <button onClick={adicionarPagamento} className="rounded-lg border-2 border-slate-900 py-3 font-semibold">
+          <button onClick={adicionarPagamento} className="rounded-lg border-2 border-marca-600 py-3 font-semibold">
             Adicionar pagamento
           </button>
         </section>
@@ -263,7 +263,7 @@ export default function PaginaCobrar() {
 
       {erro && <Aviso tipo="erro">{erro}</Aviso>}
 
-      <footer className="fixed inset-x-0 bottom-0 border-t bg-white p-4">
+      <footer className="fixed inset-x-0 bottom-0 z-10 border-t border-slate-200 bg-white/95 p-4 backdrop-blur lg:left-64">
         <div className="mx-auto flex max-w-xl items-center gap-3">
           <div className="min-w-0 flex-1">
             <p className="text-sm text-slate-500">{restante < 0 ? 'Pagamentos passam da conta' : 'Falta pagar'}</p>

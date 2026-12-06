@@ -110,7 +110,7 @@ export function FormularioProduto({
 
   return (
     <form onSubmit={salvar} className="flex flex-col gap-5" noValidate>
-      <div className="grid gap-4 rounded-xl bg-white p-5 shadow sm:grid-cols-2">
+      <div className="grid gap-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-900/5 sm:grid-cols-2">
         <Campo rotulo="Nome" value={nome} onChange={(e) => setNome(e.target.value)} />
         <Campo rotulo="Preço (R$)" inputMode="decimal" placeholder="0,00" value={preco} onChange={(e) => setPreco(e.target.value)} />
         <Selecao rotulo="Categoria" value={categoriaId} onChange={(e) => setCategoriaId(e.target.value)}>
@@ -132,7 +132,7 @@ export function FormularioProduto({
         </div>
       </div>
 
-      <fieldset className="grid gap-4 rounded-xl bg-white p-5 shadow sm:grid-cols-3">
+      <fieldset className="grid gap-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-900/5 sm:grid-cols-3">
         <legend className="px-1 text-sm font-semibold">Dados fiscais (para a nota fiscal)</legend>
         <Campo rotulo="NCM (8 dígitos)" inputMode="numeric" value={ncm} onChange={(e) => setNcm(e.target.value)} />
         <Campo rotulo="CFOP (4 dígitos)" inputMode="numeric" value={cfop} onChange={(e) => setCfop(e.target.value)} />
@@ -140,7 +140,7 @@ export function FormularioProduto({
         <p className="text-xs text-slate-500 sm:col-span-3">Confirme estes códigos com o seu contador.</p>
       </fieldset>
 
-      <section className="flex flex-col gap-3 rounded-xl bg-white p-5 shadow">
+      <section className="flex flex-col gap-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-900/5">
         <h2 className="font-semibold">Adicionais</h2>
         {grupos.map((grupo, i) => (
           <div key={grupo.id ?? `novo-${i}`} className="flex flex-col gap-2 rounded-lg border border-slate-200 p-3">

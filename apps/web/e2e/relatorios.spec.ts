@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { entrarComo } from './ajuda';
+import { abrirArea, entrarComo } from './ajuda';
 
 test('dono vê vendas do período, caixas e estoque baixo', async ({ page }) => {
   await entrarComo(page, 'dono@cantina.exemplo');
-  await page.getByRole('link', { name: 'Relatórios' }).click();
+  await abrirArea(page, 'Relatórios');
   await expect(page.getByRole('region', { name: 'Vendas por dia' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Por forma de pagamento' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Por garçom' })).toBeVisible();

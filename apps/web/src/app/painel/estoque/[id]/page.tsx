@@ -116,7 +116,7 @@ export default function PaginaInsumo() {
     <main className="mx-auto flex max-w-2xl flex-col gap-5 px-4 py-5">
       <Cabecalho titulo={insumo.nome} voltarPara="/painel/estoque" />
 
-      <section className={`rounded-xl p-4 shadow ${insumo.abaixoDoMinimo ? 'bg-red-50' : 'bg-white'}`}>
+      <section className={`rounded-2xl p-4 shadow-sm ring-1 ring-slate-900/5 ${insumo.abaixoDoMinimo ? 'bg-red-50' : 'bg-white'}`}>
         <p className="text-sm text-slate-500">Saldo atual</p>
         <p className={`text-3xl font-bold ${insumo.abaixoDoMinimo ? 'text-red-700' : ''}`}>{formatarQuantidade(insumo.saldo, insumo.unidade)}</p>
         <p className="text-sm text-slate-600">
@@ -125,7 +125,7 @@ export default function PaginaInsumo() {
         </p>
       </section>
 
-      <form onSubmit={registrar} className="flex flex-col gap-3 rounded-xl bg-white p-4 shadow">
+      <form onSubmit={registrar} className="flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-900/5">
         <h2 className="font-bold">Registrar</h2>
         <div role="radiogroup" aria-label="Tipo" className="grid grid-cols-3 gap-2">
           {TIPOS.map((t) => (
@@ -135,7 +135,7 @@ export default function PaginaInsumo() {
               role="radio"
               aria-checked={tipo === t.valor}
               onClick={() => setTipo(t.valor)}
-              className={`rounded-lg border-2 py-2 font-medium ${tipo === t.valor ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-200'}`}
+              className={`rounded-lg border-2 py-2 font-medium ${tipo === t.valor ? 'border-marca-600 bg-marca-600 text-white' : 'border-slate-200'}`}
             >
               {t.nome}
             </button>
@@ -165,7 +165,7 @@ export default function PaginaInsumo() {
       <section aria-label="Histórico" className="flex flex-col gap-2">
         <h2 className="font-semibold">Histórico</h2>
         {movimentos.length === 0 && <p className="text-sm text-slate-500">Nenhum movimento ainda.</p>}
-        <ul className="flex flex-col divide-y rounded-xl bg-white shadow">
+        <ul className="flex flex-col divide-y rounded-2xl bg-white shadow-sm ring-1 ring-slate-900/5">
           {movimentos.map((m) => (
             <li key={m.id} className="flex items-center justify-between gap-3 p-3 text-sm">
               <span className="min-w-0">
@@ -206,7 +206,7 @@ export default function PaginaInsumo() {
           </button>
         </div>
       ) : (
-        <form onSubmit={salvarEdicao} className="flex flex-col gap-3 rounded-xl bg-white p-4 shadow">
+        <form onSubmit={salvarEdicao} className="flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-900/5">
           <Campo rotulo="Nome" value={nome} onChange={(e) => setNome(e.target.value)} />
           <Campo rotulo={`Estoque mínimo (${insumo.unidade})`} inputMode="decimal" value={minimo} onChange={(e) => setMinimo(e.target.value)} />
           <div className="grid grid-cols-2 gap-2">
