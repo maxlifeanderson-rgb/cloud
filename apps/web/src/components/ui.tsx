@@ -69,3 +69,43 @@ export function Botao({ children, ...props }: { children: ReactNode } & React.Bu
 export function Cartao({ children, className = '' }: { children: ReactNode; className?: string }) {
   return <section className={`rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-900/5 ${className}`}>{children}</section>;
 }
+
+/** Tecla de atalho, como "F2" ou "Enter". */
+export function Tecla({ children, clara = false }: { children: ReactNode; clara?: boolean }) {
+  return (
+    <kbd
+      className={`inline-flex min-w-6 items-center justify-center rounded-md px-1.5 py-0.5 font-sans text-[11px] font-semibold ${
+        clara ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600 ring-1 ring-slate-300 ring-inset'
+      }`}
+    >
+      {children}
+    </kbd>
+  );
+}
+
+/** Janela sobre a tela. Esc ou clique fora fecha. */
+export function Janela({ titulo, fechar, children, largura = 'max-w-md' }: { titulo: string; fechar: () => void; children: ReactNode; largura?: string }) {
+  return (
+    <div
+      className="fixed inset-0 z-40 flex items-end bg-slate-900/40 backdrop-blur-[2px] sm:items-center sm:justify-center"
+      onClick={fechar}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') {
+          e.stopPropagation();
+          fechar();
+        }
+      }}
+    >
+      <div
+        role="dialog"
+        aria-label={titulo}
+        aria-modal="true"
+        className={`flex max-h-[90vh] w-full flex-col gap-4 overflow-y-auto rounded-t-3xl bg-white p-5 shadow-xl sm:rounded-3xl ${largura}`}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <h2 className="text-lg font-bold">{titulo}</h2>
+        {children}
+      </div>
+    </div>
+  );
+}
