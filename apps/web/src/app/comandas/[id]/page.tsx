@@ -96,9 +96,6 @@ export default function PaginaComanda() {
   const ativos = comanda.itens.filter((i) => i.status !== 'cancelado');
   const quantidadeItens = ativos.reduce((t, i) => t + i.quantidade, 0);
 
-  const ativos = comanda.itens.filter((i) => i.status !== 'cancelado');
-  const quantidadeItens = ativos.reduce((t, i) => t + i.quantidade, 0);
-
   return (
     <main className="mx-auto flex max-w-6xl flex-col gap-5 px-4 py-6 pb-64 lg:px-8 lg:pb-8">
       <header className="flex items-center gap-3">
