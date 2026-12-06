@@ -14,7 +14,7 @@ function Linha({ rotulo, valor, forte = false }: { rotulo: string; valor: string
 export function ResumoCaixaCartao({ caixa }: { caixa: ResumoCaixa }) {
   const abertura = `${formatarData(new Date(caixa.abertoEm))} ${formatarHora(caixa.abertoEm)}`;
   return (
-    <section aria-label="Resumo do caixa" className="flex flex-col gap-4 rounded-xl bg-white p-4 shadow">
+    <section aria-label="Resumo do caixa" className="flex flex-col gap-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-900/5">
       <p className="text-sm text-slate-600">
         Aberto por {caixa.abertoPor} em {abertura}
         {caixa.fechadoEm && ` · fechado por ${caixa.fechadoPor} às ${formatarHora(caixa.fechadoEm)}`}

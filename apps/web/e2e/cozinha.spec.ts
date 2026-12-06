@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { entrarComo } from './ajuda';
+import { abrirArea, entrarComo } from './ajuda';
 
 test('pedido do garçom aparece na cozinha na hora e o pronto volta para o garçom', async ({ browser }, info) => {
   const restaurante = info.project.name === 'celular' ? 'cantina' : 'bistro';
@@ -9,7 +9,7 @@ test('pedido do garçom aparece na cozinha na hora e o pronto volta para o garç
   // Tela da cozinha aberta antes do pedido chegar.
   const cozinha = await (await browser.newContext(opcoes)).newPage();
   await entrarComo(cozinha, `cozinha@${restaurante}.exemplo`);
-  await cozinha.getByRole('link', { name: 'Cozinha' }).click();
+  await abrirArea(cozinha, 'Cozinha');
   await expect(cozinha.getByText('● Ao vivo')).toBeVisible();
   await cozinha.getByRole('tab', { name: 'Tudo' }).click();
 

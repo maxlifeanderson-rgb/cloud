@@ -33,7 +33,7 @@ export default function PaginaLogin() {
   return (
     <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center px-4">
       <h1 className="mb-6 text-center text-2xl font-bold">ERP Restaurante</h1>
-      <form onSubmit={aoEnviar} className="flex flex-col gap-4 rounded-xl bg-white p-6 shadow" noValidate>
+      <form onSubmit={aoEnviar} className="flex flex-col gap-4 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-900/5" noValidate>
         <label className="flex flex-col gap-1">
           <span className="text-sm font-medium">E-mail</span>
           <input
@@ -62,7 +62,7 @@ export default function PaginaLogin() {
         <button
           type="submit"
           disabled={enviando}
-          className="rounded-lg bg-slate-900 py-3 font-semibold text-white disabled:opacity-60"
+          className="rounded-lg bg-marca-600 py-3 font-semibold text-white disabled:opacity-60"
         >
           {enviando ? 'Entrando…' : 'Entrar'}
         </button>

@@ -110,7 +110,7 @@ export default function PaginaComanda() {
       <ul aria-label="Itens da comanda" className="flex flex-col gap-2">
         {comanda.itens.length === 0 && <p className="text-slate-500">Nenhum item ainda.</p>}
         {comanda.itens.map((item) => (
-          <li key={item.id} className="flex items-start justify-between gap-3 rounded-xl bg-white p-3 shadow">
+          <li key={item.id} className="flex items-start justify-between gap-3 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-slate-900/5">
             <div className="min-w-0">
               <p className="font-semibold">
                 {item.quantidade}× {item.nomeProduto}
@@ -173,7 +173,7 @@ export default function PaginaComanda() {
       )}
 
       {painel === 'transferir' && (
-        <section className="flex flex-col gap-2 rounded-xl bg-white p-4 shadow">
+        <section className="flex flex-col gap-2 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-900/5">
           <h2 className="font-semibold">Transferir para</h2>
           <div className="grid grid-cols-4 gap-2">
             {mesas
@@ -192,7 +192,7 @@ export default function PaginaComanda() {
       )}
 
       {painel === 'juntar' && (
-        <section className="flex flex-col gap-2 rounded-xl bg-white p-4 shadow">
+        <section className="flex flex-col gap-2 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-900/5">
           <h2 className="font-semibold">Trazer os itens de qual comanda para esta?</h2>
           {outras.length === 0 && <p className="text-sm text-slate-500">Não há outras comandas abertas.</p>}
           {outras.map((c) => (
@@ -210,7 +210,7 @@ export default function PaginaComanda() {
         </section>
       )}
 
-      <footer className="fixed inset-x-0 bottom-0 border-t bg-white p-4">
+      <footer className="fixed inset-x-0 bottom-0 z-10 border-t border-slate-200 bg-white/95 p-4 backdrop-blur lg:left-64">
         <div className="mx-auto flex max-w-2xl flex-col gap-2">
           <div className="flex justify-between text-lg font-bold">
             <span>Total</span>
@@ -223,13 +223,13 @@ export default function PaginaComanda() {
           )}
           {aberta && (
             <div className="grid grid-cols-2 gap-2">
-              <Link href={`/comandas/${id}/adicionar`} className="rounded-lg border-2 border-slate-900 py-3 text-center font-semibold">
+              <Link href={`/comandas/${id}/adicionar`} className="rounded-lg border-2 border-marca-600 py-3 text-center font-semibold">
                 Adicionar item
               </Link>
               <button
                 onClick={() => acao(`/comandas/${id}/enviar`)}
                 disabled={comanda.itensPendentes === 0}
-                className="rounded-lg bg-slate-900 py-3 font-semibold text-white disabled:opacity-40"
+                className="rounded-lg bg-marca-600 py-3 font-semibold text-white disabled:opacity-40"
               >
                 Enviar ({comanda.itensPendentes})
               </button>

@@ -73,7 +73,7 @@ export default function PaginaFichaTecnica() {
         {linhas.map((l, i) => {
           const unidade = insumos.find((x) => x.id === l.insumoId)?.unidade;
           return (
-            <li key={i} className="grid grid-cols-[minmax(0,1fr)_7rem_auto] items-end gap-2 rounded-xl bg-white p-3 shadow">
+            <li key={i} className="grid grid-cols-[minmax(0,1fr)_7rem_auto] items-end gap-2 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-slate-900/5">
               <label className="flex min-w-0 flex-col gap-1">
                 <span className="text-xs font-medium">Insumo</span>
                 <select
@@ -112,7 +112,7 @@ export default function PaginaFichaTecnica() {
       {linhas.length === 0 && <p className="text-sm text-slate-500">Sem insumos. Este produto não dá baixa no estoque.</p>}
       <button
         onClick={() => setLinhas([...linhas, { insumoId: '', quantidade: '' }])}
-        className="self-start rounded-lg border-2 border-slate-900 px-4 py-2 font-semibold"
+        className="self-start rounded-lg border-2 border-marca-600 px-4 py-2 font-semibold"
       >
         Adicionar insumo
       </button>

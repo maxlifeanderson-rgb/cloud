@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { entrarComo } from './ajuda';
+import { abrirArea, entrarComo } from './ajuda';
 
 test('caixa abre, vende no balcão com conta dividida e troco, faz sangria e fecha', async ({ page }, info) => {
   const restaurante = info.project.name === 'celular' ? 'cantina' : 'bistro';
@@ -7,7 +7,7 @@ test('caixa abre, vende no balcão com conta dividida e troco, faz sangria e fec
   const [metade, troco] = restaurante === 'cantina' ? ['18,45', '31,55'] : ['31,00', '19,00'];
 
   await entrarComo(page, `caixa@${restaurante}.exemplo`);
-  await page.getByRole('link', { name: 'Caixa (PDV)' }).click();
+  await abrirArea(page, 'Caixa (PDV)');
   const abrir = page.getByRole('button', { name: 'Abrir caixa' });
   const vender = page.getByRole('button', { name: 'Venda no balcão' });
   await expect(abrir.or(vender)).toBeVisible();

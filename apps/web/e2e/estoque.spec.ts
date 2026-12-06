@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { entrarComo } from './ajuda';
+import { abrirArea, entrarComo } from './ajuda';
 
 test('gerente cadastra insumo, registra entrada, perda e contagem e monta a ficha técnica', async ({ page }, info) => {
   const restaurante = info.project.name === 'celular' ? 'cantina' : 'bistro';
@@ -7,7 +7,7 @@ test('gerente cadastra insumo, registra entrada, perda e contagem e monta a fich
   const insumo = `Teste ${info.project.name} ${Date.now()}`;
 
   await entrarComo(page, `gerente@${restaurante}.exemplo`);
-  await page.getByRole('link', { name: 'Estoque' }).click();
+  await abrirArea(page, 'Estoque');
   await page.getByRole('button', { name: 'Novo insumo' }).click();
   await page.getByLabel('Nome').fill(insumo);
   await page.getByLabel('Unidade').selectOption('kg');

@@ -6,6 +6,7 @@
  */
 import { PrismaClient, type Perfil } from '@prisma/client';
 import { hash } from 'bcryptjs';
+import { randomUUID } from 'node:crypto';
 
 const prisma = new PrismaClient();
 const SENHA_EXEMPLO = 'senha123';
@@ -211,9 +212,128 @@ async function main() {
       }
     }
 
+    if (r.slug === 'cantina') await historicoDeVendas(restaurante.id);
+
     console.log(`✔ ${r.nomeFantasia}: usuários ${PERFIS.map((p) => `${p}@${r.slug}.exemplo`).join(', ')}`);
   }
   console.log(`Senha de todos: ${SENHA_EXEMPLO}`);
+}
+
+/** Gerador pseudoaleatório fixo: o histórico sai igual toda vez. */
+function sorteador(semente: number) {
+  let a = semente;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const DIAS_DE_HISTORICO = 14;
+/** Vendas por hora num dia comum (almoço e jantar). */
+const MOVIMENTO_POR_HORA: Record<number, number> = { 11: 2, 12: 6, 13: 5, 14: 2, 18: 2, 19: 4, 20: 6, 21: 5, 22: 2 };
+/** Domingo..sábado: sexta e sábado são mais cheios. */
+const PESO_DIA = [1.1, 0.6, 0.7, 0.8, 0.9, 1.3, 1.5];
+
+/**
+ * Duas semanas de vendas de exemplo (com caixa aberto e fechado em cada dia),
+ * para o dashboard e os relatórios terem o que mostrar. Só roda se o restaurante
+ * ainda não tem nenhuma venda. Não mexe no estoque.
+ */
+async function historicoDeVendas(restauranteId: string) {
+  if ((await prisma.venda.count({ where: { restauranteId } })) > 0) return;
+  const sortear = sorteador(42);
+  const escolher = <T,>(lista: T[]) => lista[Math.floor(sortear() * lista.length)]!;
+  const produtos = await prisma.produto.findMany({ where: { restauranteId, ativo: true } });
+  const mesas = await prisma.mesa.findMany({ where: { restauranteId } });
+  const garcom = await prisma.usuario.findFirstOrThrow({ where: { restauranteId, perfil: 'garcom' } });
+  const caixa = await prisma.usuario.findFirstOrThrow({ where: { restauranteId, perfil: 'caixa' } });
+  let numero = (await prisma.comanda.aggregate({ where: { restauranteId }, _max: { numero: true } }))._max.numero ?? 0;
+  const formas = ['pix_manual', 'pix_manual', 'cartao_credito', 'cartao_credito', 'cartao_debito', 'dinheiro'] as const;
+
+  const agora = Date.now();
+  const hojeSp = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date(agora));
+  // São Paulo está em UTC-3 (sem horário de verão).
+  const emSp = (dia: string, hora: number, minuto = 0) => new Date(`${dia}T00:00:00Z`).getTime() + (hora + 3) * 36e5 + minuto * 6e4;
+
+  const caixas: object[] = [];
+  const comandas: object[] = [];
+  const itens: object[] = [];
+  const vendas: object[] = [];
+  const pagamentos: object[] = [];
+
+  for (let atras = DIAS_DE_HISTORICO; atras >= 0; atras--) {
+    const dia = new Date(new Date(`${hojeSp}T12:00:00Z`).getTime() - atras * 864e5).toISOString().slice(0, 10);
+    const abertura = emSp(dia, 10, 30);
+    if (abertura > agora) continue;
+    const fechamento = Math.min(emSp(dia, 23, 45), agora - 6e4);
+    const caixaId = randomUUID();
+    const peso = PESO_DIA[new Date(`${dia}T12:00:00Z`).getUTCDay()]!;
+    let dinheiro = 0;
+
+    for (const [hora, base] of Object.entries(MOVIMENTO_POR_HORA)) {
+      const quantas = Math.round(base * peso * (0.7 + sortear() * 0.6));
+      for (let k = 0; k < quantas; k++) {
+        const fechadaEm = emSp(dia, Number(hora), Math.floor(sortear() * 60));
+        if (fechadaEm >= fechamento) continue;
+        const abertaEm = fechadaEm - (40 + Math.floor(sortear() * 50)) * 6e4;
+        const comandaId = randomUUID();
+        const mesa = sortear() < 0.85 ? escolher(mesas) : null;
+        numero++;
+        comandas.push({
+          id: comandaId, restauranteId, numero, mesaId: mesa?.id ?? null, garcomId: garcom.id, status: 'fechada',
+          abertaEm: new Date(abertaEm), contaPedidaEm: new Date(fechadaEm - 5 * 6e4), fechadaEm: new Date(fechadaEm),
+        });
+        let subtotal = 0;
+        const usados = new Set<string>();
+        const nItens = 1 + Math.floor(sortear() * 4);
+        for (let j = 0; j < nItens; j++) {
+          const produto = escolher(produtos);
+          if (usados.has(produto.id)) continue;
+          usados.add(produto.id);
+          const quantidade = sortear() < 0.7 ? 1 : 2;
+          subtotal += produto.precoCentavos * quantidade;
+          const enviadoEm = abertaEm + 3 * 6e4;
+          const prontoEm = enviadoEm + (8 + Math.floor(sortear() * 14)) * 6e4;
+          itens.push({
+            restauranteId, comandaId, produtoId: produto.id, nomeProduto: produto.nome, precoUnitCentavos: produto.precoCentavos,
+            quantidade, setorPreparo: produto.setorPreparo, status: 'entregue', lancadoPorId: garcom.id,
+            enviadoEm: new Date(enviadoEm), preparoEm: new Date(enviadoEm + 2 * 6e4), prontoEm: new Date(prontoEm),
+            entregueEm: new Date(prontoEm + 2 * 6e4), criadoEm: new Date(abertaEm),
+          });
+        }
+        const taxa = mesa ? Math.round(subtotal / 10) : 0;
+        const total = subtotal + taxa;
+        const vendaId = randomUUID();
+        vendas.push({
+          id: vendaId, restauranteId, caixaId, comandaId, operadorId: caixa.id, subtotalCentavos: subtotal,
+          taxaServicoCentavos: taxa, descontoCentavos: 0, totalCentavos: total, criadoEm: new Date(fechadaEm),
+        });
+        const forma = escolher([...formas]);
+        const recebido = forma === 'dinheiro' ? Math.ceil(total / 1000) * 1000 : null;
+        if (forma === 'dinheiro') dinheiro += total;
+        pagamentos.push({
+          restauranteId, vendaId, forma, valorCentavos: total, recebidoCentavos: recebido,
+          trocoCentavos: recebido === null ? 0 : recebido - total, criadoEm: new Date(fechadaEm),
+        });
+      }
+    }
+    const esperado = 20000 + dinheiro;
+    caixas.push({
+      id: caixaId, restauranteId, abertoPorId: caixa.id, abertoEm: new Date(abertura), valorInicialCentavos: 20000,
+      fechadoPorId: caixa.id, fechadoEm: new Date(fechamento), valorEsperadoCentavos: esperado, valorContadoCentavos: esperado,
+    });
+  }
+
+  await prisma.$transaction([
+    prisma.caixa.createMany({ data: caixas as never }),
+    prisma.comanda.createMany({ data: comandas as never }),
+    prisma.itemComanda.createMany({ data: itens as never }),
+    prisma.venda.createMany({ data: vendas as never }),
+    prisma.pagamento.createMany({ data: pagamentos as never }),
+  ]);
+  console.log(`✔ Histórico de exemplo: ${vendas.length} vendas em ${caixas.length} dias`);
 }
 
 main()

@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { entrarComo } from './ajuda';
+import { abrirArea, entrarComo } from './ajuda';
 
 test('dono cadastra um garçom, que entra e só vê comandas', async ({ page }, info) => {
   const email = `garcom-${info.project.name}-${Date.now()}@cantina.exemplo`;
 
   await entrarComo(page, 'dono@cantina.exemplo');
-  await page.getByRole('link', { name: 'Usuários' }).click();
+  await abrirArea(page, 'Usuários');
   await page.getByRole('link', { name: 'Novo usuário' }).click();
   await page.getByLabel('Nome').fill('Garçom Teste');
   await page.getByLabel('E-mail').fill(email);
@@ -29,7 +29,7 @@ test('dono altera o telefone do restaurante', async ({ page }, info) => {
   const restaurante = info.project.name === 'celular' ? 'cantina' : 'bistro';
   const telefone = `(11) 9${String(Date.now()).slice(-4)}-0000`;
   await entrarComo(page, `dono@${restaurante}.exemplo`);
-  await page.getByRole('link', { name: 'Dados do restaurante' }).click();
+  await abrirArea(page, 'Dados do restaurante');
   await page.getByLabel('Telefone').fill(telefone);
   await page.getByRole('button', { name: 'Salvar' }).click();
   await expect(page.getByText('Dados salvos')).toBeVisible();
@@ -39,7 +39,7 @@ test('dono altera o telefone do restaurante', async ({ page }, info) => {
 
 test('CNPJ inválido mostra aviso e não salva', async ({ page }) => {
   await entrarComo(page, 'dono@bistro.exemplo');
-  await page.getByRole('link', { name: 'Dados do restaurante' }).click();
+  await abrirArea(page, 'Dados do restaurante');
   await page.getByLabel('CNPJ').fill('11.111.111/1111-11');
   await page.getByRole('button', { name: 'Salvar' }).click();
   await expect(page.getByText('CNPJ inválido')).toBeVisible();
@@ -47,7 +47,7 @@ test('CNPJ inválido mostra aviso e não salva', async ({ page }) => {
 
 test('gerente vê os dados do restaurante mas não pode alterar', async ({ page }) => {
   await entrarComo(page, 'gerente@cantina.exemplo');
-  await page.getByRole('link', { name: 'Dados do restaurante' }).click();
+  await abrirArea(page, 'Dados do restaurante');
   await expect(page.getByText('Só o dono pode alterar estes dados.')).toBeVisible();
   await expect(page.getByLabel('Razão social')).toBeDisabled();
   await expect(page.getByRole('button', { name: 'Salvar' })).toHaveCount(0);

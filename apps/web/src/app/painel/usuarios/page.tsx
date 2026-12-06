@@ -26,7 +26,7 @@ export default function PaginaUsuarios() {
     <main className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-6">
       <div className="flex items-center justify-between gap-3">
         <Cabecalho titulo="Usuários" />
-        <Link href="/painel/usuarios/novo" className="rounded-lg bg-slate-900 px-4 py-2 font-semibold text-white">
+        <Link href="/painel/usuarios/novo" className="rounded-lg bg-marca-600 px-4 py-2 font-semibold text-white">
           Novo usuário
         </Link>
       </div>
@@ -36,7 +36,7 @@ export default function PaginaUsuarios() {
           <li key={u.id}>
             <Link
               href={`/painel/usuarios/${u.id}`}
-              className={`flex items-center justify-between gap-3 rounded-xl bg-white p-4 shadow ${u.ativo ? '' : 'opacity-60'}`}
+              className={`flex items-center justify-between gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-900/5 ${u.ativo ? '' : 'opacity-60'}`}
             >
               <div>
                 <p className="font-semibold">{u.nome}</p>

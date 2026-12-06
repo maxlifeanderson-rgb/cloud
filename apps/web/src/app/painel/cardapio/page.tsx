@@ -80,7 +80,7 @@ export default function PaginaCardapio() {
           onChange={(e) => setNovaCategoria(e.target.value)}
           className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2"
         />
-        <button className="rounded-lg bg-slate-900 px-4 py-2 font-semibold text-white">Criar categoria</button>
+        <button className="rounded-lg bg-marca-600 px-4 py-2 font-semibold text-white">Criar categoria</button>
       </form>
 
       {categorias.length === 0 && <p className="text-slate-500">Nenhuma categoria ainda. Crie a primeira acima.</p>}
@@ -98,7 +98,7 @@ export default function PaginaCardapio() {
               </button>
               <Link
                 href={`/painel/cardapio/produto/novo?categoria=${categoria.id}`}
-                className="rounded bg-slate-900 px-2 py-1 font-semibold text-white"
+                className="rounded bg-marca-600 px-2 py-1 font-semibold text-white"
               >
                 Novo produto
               </Link>
@@ -109,7 +109,7 @@ export default function PaginaCardapio() {
             {categoria.produtos.map((produto) => (
               <li
                 key={produto.id}
-                className={`flex items-center justify-between gap-3 rounded-xl bg-white p-3 shadow ${produto.disponivel ? '' : 'opacity-70'}`}
+                className={`flex items-center justify-between gap-3 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-slate-900/5 ${produto.disponivel ? '' : 'opacity-70'}`}
               >
                 <Link href={`/painel/cardapio/produto/${produto.id}`} className="flex-1">
                   <p className="font-semibold">

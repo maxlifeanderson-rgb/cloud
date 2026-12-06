@@ -82,7 +82,7 @@ export default function PaginaEstoque() {
             role="tab"
             aria-selected={aba === a}
             onClick={() => setAba(a)}
-            className={`flex-1 rounded-md py-2 text-sm font-medium ${aba === a ? 'bg-slate-900 text-white' : ''}`}
+            className={`flex-1 rounded-md py-2 text-sm font-medium ${aba === a ? 'bg-marca-600 text-white' : ''}`}
           >
             {a === 'insumos' ? 'Insumos' : 'Fichas técnicas'}
           </button>
@@ -99,11 +99,11 @@ export default function PaginaEstoque() {
             </p>
           )}
           {!novo ? (
-            <button onClick={() => setNovo(true)} className="self-start rounded-lg bg-slate-900 px-4 py-2 font-semibold text-white">
+            <button onClick={() => setNovo(true)} className="self-start rounded-lg bg-marca-600 px-4 py-2 font-semibold text-white">
               Novo insumo
             </button>
           ) : (
-            <form onSubmit={criar} className="flex flex-col gap-3 rounded-xl bg-white p-4 shadow">
+            <form onSubmit={criar} className="flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-900/5">
               <h2 className="font-bold">Novo insumo</h2>
               <Campo rotulo="Nome" value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Ex.: Carne moída" />
               <div className="grid grid-cols-2 gap-3">
@@ -132,7 +132,7 @@ export default function PaginaEstoque() {
               <li key={i.id}>
                 <Link
                   href={`/painel/estoque/${i.id}`}
-                  className={`flex items-center justify-between gap-3 rounded-xl bg-white p-3 shadow ${i.abaixoDoMinimo ? 'ring-2 ring-red-300' : ''}`}
+                  className={`flex items-center justify-between gap-3 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-slate-900/5 ${i.abaixoDoMinimo ? 'ring-2 ring-red-300' : ''}`}
                 >
                   <span className="min-w-0">
                     <span className="block font-medium">{i.nome}</span>
@@ -166,7 +166,7 @@ export default function PaginaEstoque() {
                   <Link
                     key={p.id}
                     href={`/painel/estoque/ficha/${p.id}`}
-                    className="flex items-center justify-between gap-3 rounded-xl bg-white p-3 shadow"
+                    className="flex items-center justify-between gap-3 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-slate-900/5"
                   >
                     <span className="min-w-0">
                       <span className="block font-medium">{p.nome}</span>

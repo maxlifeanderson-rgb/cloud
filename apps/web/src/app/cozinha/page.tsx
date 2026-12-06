@@ -119,7 +119,7 @@ export default function PaginaCozinha() {
                 role="tab"
                 aria-selected={setor === s.valor}
                 onClick={() => escolherSetor(s.valor)}
-                className={`rounded-md px-4 py-2 text-sm font-medium ${setor === s.valor ? 'bg-slate-900 text-white' : ''}`}
+                className={`rounded-md px-4 py-2 text-sm font-medium ${setor === s.valor ? 'bg-marca-600 text-white' : ''}`}
               >
                 {s.nome}
               </button>
@@ -174,7 +174,7 @@ export default function PaginaCozinha() {
                     <button
                       onClick={() => avancar(pedido, coluna)}
                       disabled={enviando === `${pedido.chave}:${coluna.etapa}`}
-                      className="rounded-lg bg-slate-900 py-3 font-semibold text-white disabled:opacity-60"
+                      className="rounded-lg bg-marca-600 py-3 font-semibold text-white disabled:opacity-60"
                     >
                       {coluna.botao}
                     </button>

@@ -1,1 +1,28 @@
 @import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+
+  /* Cor da marca (laranja). 600 é a dos botões: contraste 4,5:1 com texto branco. */
+  --color-marca-50: #fff6ed;
+  --color-marca-100: #ffead5;
+  --color-marca-200: #fed1aa;
+  --color-marca-300: #fdb074;
+  --color-marca-400: #fb843c;
+  --color-marca-500: #f86116;
+  --color-marca-600: #d34510;
+  --color-marca-700: #b0330f;
+  --color-marca-800: #8c2a14;
+  --color-marca-900: #722513;
+}
+
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-marca-500);
+    outline-offset: 2px;
+  }
+}
