@@ -31,3 +31,23 @@ test('sair volta para o login e o painel pede login de novo', async ({ page }) =
   await page.goto('/painel');
   await expect(page).toHaveURL(/\/login$/);
 });
+
+test('menu de cima alterna entre só ícones e ícones com nomes', async ({ page }, info) => {
+  test.skip(info.project.name === 'celular', 'No celular o menu fica na gaveta');
+  await entrarComo(page, 'dono@bistro.exemplo');
+  const menu = page.getByRole('navigation', { name: 'Menu principal' });
+  await expect(menu.getByText('Cardápio')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Mostrar só os ícones no menu' }).click();
+  await expect(menu.getByText('Cardápio')).toHaveCount(0);
+  await expect(menu.getByRole('link', { name: 'Cardápio' })).toBeVisible();
+
+  // A escolha fica guardada ao recarregar.
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Mostrar ícones com nomes no menu' })).toBeVisible();
+  await menu.getByRole('link', { name: 'Cardápio' }).click();
+  await expect(page).toHaveURL(/\/painel\/cardapio$/);
+
+  await page.getByRole('button', { name: 'Mostrar ícones com nomes no menu' }).click();
+  await expect(menu.getByText('Cardápio')).toBeVisible();
+});
