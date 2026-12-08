@@ -1,6 +1,7 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import {
   PERFIS_SUPERVISAO,
+  proximaSenha,
   totalItemCentavos,
   type AbrirComanda,
   type ComandaDetalhe,
@@ -56,6 +57,8 @@ function paraDetalhe(c: ComandaCompleta): ComandaDetalhe {
     numero: c.numero,
     mesa: c.mesa ? { id: c.mesa.id, numero: c.mesa.numero } : null,
     nomeCliente: c.nomeCliente,
+    senha: c.senha,
+    paraViagem: c.paraViagem,
     garcom: c.garcom,
     status: c.status,
     abertaEm: c.abertaEm.toISOString(),
@@ -162,20 +165,35 @@ export class ComandasService {
       // Trava a sequência de números deste restaurante para duas comandas não pegarem o mesmo número.
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${ctx.restauranteId}))`;
       const ultimo = await tx.comanda.aggregate({ _max: { numero: true } });
+      // Pedido de balcão (sem mesa) ganha senha do dia para ser chamado no letreiro.
+      const senha = dados.mesaId ? null : await this.proximaSenhaDoDia(tx);
       const comanda = await tx.comanda.create({
         data: {
           restauranteId: ctx.restauranteId,
           numero: (ultimo._max.numero ?? 0) + 1,
           mesaId: dados.mesaId ?? null,
           nomeCliente: dados.nomeCliente ?? null,
+          senha,
+          paraViagem: dados.mesaId ? false : (dados.paraViagem ?? false),
           garcomId: ctx.usuarioId,
           origem: dados.mesaId ? 'salao' : 'balcao',
         },
         include: INCLUIR_COMANDA,
       });
-      await registrarAuditoria(tx, { entidade: 'comanda', entidadeId: comanda.id, acao: 'criar', depois: { numero: comanda.numero, mesaId: comanda.mesaId } });
+      await registrarAuditoria(tx, { entidade: 'comanda', entidadeId: comanda.id, acao: 'criar', depois: { numero: comanda.numero, mesaId: comanda.mesaId, senha: comanda.senha } });
       return paraDetalhe(comanda);
     });
+  }
+
+  /** Última senha dada hoje (no fuso do restaurante) + 1. Chamar com a trava da sequência já pega. */
+  private async proximaSenhaDoDia(tx: Tx): Promise<number> {
+    const [linha] = await tx.$queryRaw<{ senha: number | null }[]>`
+      SELECT c.senha FROM comanda c JOIN restaurante r ON r.id = c.restaurante_id
+      WHERE c.senha IS NOT NULL
+        AND c.aberta_em >= date_trunc('day', now() AT TIME ZONE r.fuso_horario) AT TIME ZONE r.fuso_horario
+      ORDER BY c.aberta_em DESC, c.numero DESC
+      LIMIT 1`;
+    return proximaSenha(linha?.senha);
   }
 
   lancarItem(
@@ -277,6 +295,7 @@ export class ComandasService {
           setor,
           comandaNumero: comanda.numero,
           mesaNumero: comanda.mesa?.numero ?? null,
+          senha: comanda.senha,
           garcom: comanda.garcom.nome,
           itens: doSetor.map((i) => ({
             quantidade: i.quantidade,

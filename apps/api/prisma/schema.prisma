@@ -290,22 +290,28 @@ model Mesa {
 }
 
 model Comanda {
-  id            String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  restauranteId String        @map("restaurante_id") @db.Uuid
+  id             String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  restauranteId  String        @map("restaurante_id") @db.Uuid
   /// Número sequencial por restaurante, mostrado na tela e no papel.
-  numero        Int
-  mesaId        String?       @map("mesa_id") @db.Uuid
-  garcomId      String        @map("garcom_id") @db.Uuid
-  status        StatusComanda @default(aberta)
-  origem        OrigemComanda @default(salao)
-  nomeCliente   String?       @map("nome_cliente")
+  numero         Int
+  mesaId         String?       @map("mesa_id") @db.Uuid
+  garcomId       String        @map("garcom_id") @db.Uuid
+  status         StatusComanda @default(aberta)
+  origem         OrigemComanda @default(salao)
+  nomeCliente    String?       @map("nome_cliente")
+  /// Senha do dia para pedidos de balcão (chamada no letreiro quando fica pronto). Volta a 1 todo dia.
+  senha          Int?
+  /// Pedido de balcão para levar (false = comer no local).
+  paraViagem     Boolean       @default(false) @map("para_viagem")
+  /// Última vez que a senha foi chamada no letreiro.
+  senhaChamadaEm DateTime?     @map("senha_chamada_em") @db.Timestamptz(3)
   /// Quando foi juntada a outra comanda, aponta para ela.
-  juntadaEmId   String?       @map("juntada_em_id") @db.Uuid
-  abertaEm      DateTime      @default(now()) @map("aberta_em") @db.Timestamptz(3)
-  contaPedidaEm DateTime?     @map("conta_pedida_em") @db.Timestamptz(3)
-  fechadaEm     DateTime?     @map("fechada_em") @db.Timestamptz(3)
-  criadoEm      DateTime      @default(now()) @map("criado_em") @db.Timestamptz(3)
-  atualizadoEm  DateTime      @updatedAt @map("atualizado_em") @db.Timestamptz(3)
+  juntadaEmId    String?       @map("juntada_em_id") @db.Uuid
+  abertaEm       DateTime      @default(now()) @map("aberta_em") @db.Timestamptz(3)
+  contaPedidaEm  DateTime?     @map("conta_pedida_em") @db.Timestamptz(3)
+  fechadaEm      DateTime?     @map("fechada_em") @db.Timestamptz(3)
+  criadoEm       DateTime      @default(now()) @map("criado_em") @db.Timestamptz(3)
+  atualizadoEm   DateTime      @updatedAt @map("atualizado_em") @db.Timestamptz(3)
 
   restaurante Restaurante   @relation(fields: [restauranteId], references: [id])
   mesa        Mesa?         @relation(fields: [mesaId, restauranteId], references: [id, restauranteId], map: "comanda_mesa_mesmo_restaurante_fkey")
@@ -319,6 +325,7 @@ model Comanda {
   @@unique([id, restauranteId], map: "comanda_id_restaurante_key")
   @@index([restauranteId, status])
   @@index([mesaId])
+  @@index([restauranteId, abertaEm])
   @@map("comanda")
 }
 

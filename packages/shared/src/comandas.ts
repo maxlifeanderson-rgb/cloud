@@ -40,6 +40,8 @@ export const abrirComandaSchema = z.object({
     .transform((v) => (v === '' ? null : v))
     .nullable()
     .optional(),
+  /** Balcão: cliente vai levar (false = come no local). */
+  paraViagem: z.boolean().optional(),
 });
 export type AbrirComanda = z.infer<typeof abrirComandaSchema>;
 
@@ -86,6 +88,9 @@ export interface ComandaResumo {
   numero: number;
   mesa: { id: string; numero: number } | null;
   nomeCliente: string | null;
+  /** Senha do dia (só pedidos de balcão). */
+  senha: number | null;
+  paraViagem: boolean;
   garcom: { id: string; nome: string };
   status: StatusComanda;
   abertaEm: string;

@@ -1,6 +1,8 @@
 'use client';
 
 import type { ItemFila, PedidoFila } from '@erp/shared';
+import { Hash } from 'lucide-react';
+import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Aviso, Cabecalho } from '@/components/ui';
 import { chamarApi, ErroApi } from '@/lib/api';
@@ -111,7 +113,13 @@ export default function PaginaCozinha() {
     <main className="flex min-h-screen flex-col gap-4 px-4 py-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Cabecalho titulo="Cozinha" />
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <Link
+            href="/cozinha/senhas"
+            className="flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-medium shadow-sm ring-1 ring-slate-900/10 hover:bg-slate-50"
+          >
+            <Hash className="size-4 text-marca-600" aria-hidden /> Senhas
+          </Link>
           <div role="tablist" aria-label="Setor" className="flex rounded-lg border border-slate-300 bg-white p-1">
             {SETORES.map((s) => (
               <button
@@ -145,11 +153,15 @@ export default function PaginaCozinha() {
                 const itens = pedido.itens.filter((i) => i.status === coluna.etapa);
                 const minutos = minutosDesde(pedido.enviadoEm, agora);
                 const atrasado = coluna.etapa !== 'pronto' && minutos >= ATRASO_MIN;
-                const titulo = pedido.mesaNumero ? `Mesa ${pedido.mesaNumero}` : `Comanda ${pedido.comandaNumero}`;
+                const titulo = pedido.mesaNumero
+                  ? `Mesa ${pedido.mesaNumero}`
+                  : pedido.senha
+                    ? `Senha ${pedido.senha}${pedido.nomeCliente ? ` · ${pedido.nomeCliente}` : ''}`
+                    : `Comanda ${pedido.comandaNumero}`;
                 return (
                   <article
                     key={pedido.chave}
-                    aria-label={`Pedido ${titulo}`}
+                    aria-label={`Pedido ${pedido.mesaNumero ? titulo : `Comanda ${pedido.comandaNumero}`}`}
                     className={`flex flex-col gap-2 rounded-xl border-l-4 bg-white p-3 shadow-sm ${coluna.cor}`}
                   >
                     <header className="flex items-baseline justify-between gap-2">
