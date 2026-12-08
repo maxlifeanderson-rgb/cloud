@@ -34,6 +34,8 @@ export interface PedidoFila {
   comandaId: string;
   comandaNumero: number;
   mesaNumero: number | null;
+  senha: number | null;
+  nomeCliente: string | null;
   garcom: string;
   enviadoEm: string;
   itens: ItemFila[];
@@ -41,3 +43,37 @@ export interface PedidoFila {
 
 /** Evento enviado por WebSocket quando a fila muda. */
 export const EVENTO_FILA_MUDOU = 'fila:mudou';
+
+/** A senha volta a 1 depois desta (e também todo dia). */
+export const SENHA_MAXIMA = 999;
+
+/** Próxima senha do dia a partir da última dada (null = primeira do dia). */
+export function proximaSenha(ultima: number | null | undefined): number {
+  if (!ultima || ultima >= SENHA_MAXIMA) return 1;
+  return ultima + 1;
+}
+
+/** Só o primeiro nome, para mostrar no letreiro sem expor o nome inteiro do cliente. */
+export function primeiroNome(nome: string | null | undefined): string | null {
+  const primeiro = nome?.trim().split(/\s+/)[0];
+  return primeiro ? primeiro : null;
+}
+
+/** Um pedido de balcão no painel de senhas. */
+export interface SenhaPainel {
+  comandaId: string;
+  senha: number;
+  nomeCliente: string | null;
+  paraViagem: boolean;
+  /** preparando: ainda tem item na cozinha/bar. pronta: tudo pronto, esperando o cliente retirar. */
+  etapa: 'preparando' | 'pronta';
+  abertaEm: string;
+  prontaEm: string | null;
+  chamadaEm: string | null;
+  itens: { nome: string; quantidade: number; status: 'pendente' | 'novo' | 'em_preparo' | 'pronto' | 'entregue' }[];
+}
+
+export interface PainelSenhas {
+  preparando: SenhaPainel[];
+  prontas: SenhaPainel[];
+}

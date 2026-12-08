@@ -161,7 +161,7 @@ export default function PaginaCobrar() {
   if (erro && !comanda) return <p className="p-6 text-red-800">{erro}</p>;
   if (!comanda || !conta || caixaAberto === null) return <p className="p-6 text-slate-500">Carregando…</p>;
 
-  const titulo = `${comanda.mesa ? `Mesa ${comanda.mesa.numero} · ` : ''}Comanda ${comanda.numero}`;
+  const titulo = `${comanda.mesa ? `Mesa ${comanda.mesa.numero} · ` : ''}${comanda.senha ? `Senha ${comanda.senha} · ` : ''}Comanda ${comanda.numero}`;
 
   if (venda) {
     return (
@@ -172,6 +172,15 @@ export default function PaginaCobrar() {
           </span>
           <h1 className="text-xl font-bold">Venda concluída</h1>
           <p className="text-slate-600">{titulo}</p>
+          {comanda.senha && (
+            <div aria-label="Senha do cliente" className="w-full rounded-2xl bg-marca-50 px-4 py-4 ring-1 ring-marca-200">
+              <p className="text-sm font-semibold tracking-wide text-marca-700 uppercase">
+                Senha {comanda.paraViagem ? '· para viagem' : '· comer no local'}
+              </p>
+              <p className="text-6xl font-black tracking-tight text-marca-700 tabular-nums">{comanda.senha}</p>
+              {comanda.nomeCliente && <p className="text-slate-700">{comanda.nomeCliente}</p>}
+            </div>
+          )}
           <p className="text-4xl font-bold tracking-tight">{formatarReais(venda.totalCentavos)}</p>
           {venda.trocoCentavos > 0 && (
             <p className="mt-1 w-full rounded-2xl bg-amber-100 px-4 py-4 text-3xl font-bold text-amber-900">

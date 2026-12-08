@@ -1,5 +1,5 @@
-import { BadRequestException, ForbiddenException, Inject, Injectable, Logger } from '@nestjs/common';
-import { PROXIMO_STATUS, type MudarStatusItens, type PedidoFila } from '@erp/shared';
+import { BadRequestException, ForbiddenException, Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { PROXIMO_STATUS, type MudarStatusItens, type PainelSenhas, type PedidoFila, type SenhaPainel } from '@erp/shared';
 import { registrarAuditoria } from '../auditoria/auditoria';
 import { contextoAtual } from '../tenant/contexto';
 import { TenantService } from '../tenant/tenant.service';
@@ -8,6 +8,8 @@ import { IMPRESSORA, type Impressora, type PedidoParaImprimir } from './impresso
 
 /** Prontos continuam na tela por este tempo para o garçom buscar. */
 const PRONTOS_VISIVEIS_MS = 2 * 60 * 60 * 1000;
+/** Painel de senhas olha pedidos de balcão abertos nas últimas horas. */
+const SENHAS_VISIVEIS_MS = 12 * 60 * 60 * 1000;
 
 @Injectable()
 export class CozinhaService {
@@ -43,6 +45,8 @@ export class CozinhaService {
             comandaId: item.comandaId,
             comandaNumero: item.comanda.numero,
             mesaNumero: item.comanda.mesa?.numero ?? null,
+            senha: item.comanda.senha,
+            nomeCliente: item.comanda.nomeCliente,
             garcom: item.comanda.garcom.nome,
             enviadoEm: (item.enviadoEm ?? item.criadoEm).toISOString(),
             itens: [],
@@ -98,6 +102,95 @@ export class CozinhaService {
         });
       }
       return { atualizados: itens.length };
+    });
+    this.eventos.filaMudou(ctx.restauranteId!);
+    return resultado;
+  }
+
+  /**
+   * Painel de senhas: pedidos de balcão com senha que ainda não foram retirados.
+   * "Preparando" enquanto algum item com preparo não ficou pronto; depois "pronta".
+   * Pedido só com itens sem preparo (ex.: refrigerante) não aparece.
+   */
+  senhas(): Promise<PainelSenhas> {
+    return this.tenant.executar(async (tx) => {
+      const comandas = await tx.comanda.findMany({
+        where: {
+          senha: { not: null },
+          status: { notIn: ['cancelada', 'juntada'] },
+          abertaEm: { gte: new Date(Date.now() - SENHAS_VISIVEIS_MS) },
+          itens: { some: { setorPreparo: { not: 'nenhum' }, status: { in: ['pendente', 'novo', 'em_preparo', 'pronto'] } } },
+        },
+        orderBy: { abertaEm: 'asc' },
+        include: { itens: { where: { setorPreparo: { not: 'nenhum' }, status: { not: 'cancelado' } }, orderBy: { criadoEm: 'asc' } } },
+      });
+      const painel: PainelSenhas = { preparando: [], prontas: [] };
+      for (const c of comandas) {
+        const preparando = c.itens.some((i) => ['pendente', 'novo', 'em_preparo'].includes(i.status));
+        const prontaEm = preparando
+          ? null
+          : c.itens.reduce<Date | null>((maior, i) => (i.prontoEm && (!maior || i.prontoEm > maior) ? i.prontoEm : maior), null);
+        const senha: SenhaPainel = {
+          comandaId: c.id,
+          senha: c.senha!,
+          nomeCliente: c.nomeCliente,
+          paraViagem: c.paraViagem,
+          etapa: preparando ? 'preparando' : 'pronta',
+          abertaEm: c.abertaEm.toISOString(),
+          prontaEm: prontaEm?.toISOString() ?? null,
+          chamadaEm: c.senhaChamadaEm?.toISOString() ?? null,
+          itens: c.itens.map((i) => ({ nome: i.nomeProduto, quantidade: i.quantidade, status: i.status as SenhaPainel['itens'][number]['status'] })),
+        };
+        (preparando ? painel.preparando : painel.prontas).push(senha);
+      }
+      // Prontas: a chamada mais recente primeiro (é a que o letreiro mostra em destaque).
+      painel.prontas.sort((a, b) => (b.chamadaEm ?? b.prontaEm ?? '').localeCompare(a.chamadaEm ?? a.prontaEm ?? ''));
+      return painel;
+    });
+  }
+
+  /** Chama a senha no letreiro. Se ainda havia item em preparo, marca tudo como pronto antes. */
+  async chamarSenha(comandaId: string) {
+    const ctx = contextoAtual()!;
+    const resultado = await this.tenant.executar(async (tx) => {
+      const comanda = await tx.comanda.findFirst({ where: { id: comandaId, senha: { not: null } } });
+      if (!comanda) throw new NotFoundException('Pedido com senha não encontrado');
+      const agora = new Date();
+      const faltando = await tx.itemComanda.findMany({
+        where: { comandaId, setorPreparo: { not: 'nenhum' }, status: { in: ['novo', 'em_preparo'] } },
+      });
+      if (faltando.length > 0) {
+        await tx.itemComanda.updateMany({
+          where: { id: { in: faltando.map((i) => i.id) }, status: { in: ['novo', 'em_preparo'] } },
+          data: { status: 'pronto', prontoEm: agora },
+        });
+      }
+      await tx.comanda.update({ where: { id: comandaId }, data: { senhaChamadaEm: agora } });
+      await registrarAuditoria(tx, {
+        entidade: 'comanda',
+        entidadeId: comandaId,
+        acao: 'alterar',
+        depois: { senhaChamada: comanda.senha, marcadosProntos: faltando.map((i) => i.id) },
+      });
+      return { senha: comanda.senha!, chamadaEm: agora.toISOString() };
+    });
+    this.eventos.filaMudou(ctx.restauranteId!);
+    return resultado;
+  }
+
+  /** Cliente retirou: os itens prontos viram entregues e a senha sai do painel e do letreiro. */
+  async entregarSenha(comandaId: string) {
+    const ctx = contextoAtual()!;
+    const resultado = await this.tenant.executar(async (tx) => {
+      const comanda = await tx.comanda.findFirst({ where: { id: comandaId, senha: { not: null } } });
+      if (!comanda) throw new NotFoundException('Pedido com senha não encontrado');
+      const { count } = await tx.itemComanda.updateMany({
+        where: { comandaId, status: 'pronto' },
+        data: { status: 'entregue', entregueEm: new Date() },
+      });
+      if (count === 0) throw new BadRequestException('Este pedido não tem itens prontos para entregar');
+      await registrarAuditoria(tx, { entidade: 'comanda', entidadeId: comandaId, acao: 'alterar', depois: { senhaEntregue: comanda.senha } });
+      return { entregues: count };
     });
     this.eventos.filaMudou(ctx.restauranteId!);
     return resultado;

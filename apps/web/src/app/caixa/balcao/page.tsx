@@ -34,6 +34,7 @@ export default function VendaBalcao() {
   const [marcado, setMarcado] = useState(0);
   const [linhas, setLinhas] = useState<Linha[]>([]);
   const [cliente, setCliente] = useState('');
+  const [paraViagem, setParaViagem] = useState(false);
   const [escolhendo, setEscolhendo] = useState<{ produto: ProdutoCardapio; quantidade: number } | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [salvando, setSalvando] = useState(false);
@@ -95,7 +96,7 @@ export default function VendaBalcao() {
     try {
       const comanda = await chamarApi<ComandaDetalhe>('/comandas', {
         method: 'POST',
-        body: JSON.stringify({ mesaId: null, nomeCliente: cliente }),
+        body: JSON.stringify({ mesaId: null, nomeCliente: cliente, paraViagem }),
       });
       for (const l of linhas) {
         await chamarApi(`/comandas/${comanda.id}/itens`, {
@@ -243,6 +244,25 @@ export default function VendaBalcao() {
             onChange={(e) => setCliente(e.target.value)}
             className="rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-marca-500 focus:ring-4 focus:ring-marca-100 focus:outline-none"
           />
+          <div role="radiogroup" aria-label="Onde vai comer" className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1 text-sm font-medium">
+            {[
+              { valor: false, nome: 'Comer no local' },
+              { valor: true, nome: 'Para viagem' },
+            ].map((o) => (
+              <button
+                key={o.nome}
+                role="radio"
+                aria-checked={paraViagem === o.valor}
+                onClick={() => {
+                  setParaViagem(o.valor);
+                  focar();
+                }}
+                className={`rounded-lg py-2 transition ${paraViagem === o.valor ? 'bg-white text-marca-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}
+              >
+                {o.nome}
+              </button>
+            ))}
+          </div>
           <div className="flex items-end justify-between border-t border-slate-100 pt-3">
             <span className="text-sm text-slate-500">Total</span>
             <span className="text-3xl font-bold tracking-tight tabular-nums">{formatarReais(total)}</span>

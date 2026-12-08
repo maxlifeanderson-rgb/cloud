@@ -5,6 +5,7 @@ export interface PedidoParaImprimir {
   setor: 'cozinha' | 'bar';
   comandaNumero: number;
   mesaNumero: number | null;
+  senha: number | null;
   garcom: string;
   itens: { quantidade: number; nome: string; adicionais: string[]; observacao: string | null }[];
 }
@@ -27,7 +28,7 @@ export class ImpressoraNoLog implements Impressora {
 
   async imprimirPedido(pedido: PedidoParaImprimir): Promise<void> {
     this.log.debug(
-      `[${pedido.setor}] Comanda ${pedido.comandaNumero}: ${pedido.itens.map((i) => `${i.quantidade}x ${i.nome}`).join(', ')}`,
+      `[${pedido.setor}] Comanda ${pedido.comandaNumero}${pedido.senha ? ` (senha ${pedido.senha})` : ''}: ${pedido.itens.map((i) => `${i.quantidade}x ${i.nome}`).join(', ')}`,
     );
   }
 }
